@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Làng Trải Nghiệm</title>
-<meta name="claude:search" content="Game 3D trên trình duyệt ôn tập Hoạt động trải nghiệm, hướng nghiệp 12. Người chơi chọn nhân vật, dạo quanh một ngôi làng Việt bên hồ sen, ghé chín gian hàng để trả lời câu hỏi và nhận huy hiệu. Đồ họa low-poly ấm áp với cổng làng, cây đa, phố đèn lồng, ruộng bậc thang, rừng tràm và vịnh đá.">
+<meta name="claude:search" content="Game 3D trên trình duyệt ôn tập Hoạt động trải nghiệm, hướng nghiệp 12. Người chơi chọn nhân vật, dạo quanh một ngôi làng Việt bên hồ sen, ghé chín gian hàng để trả lời câu hỏi và nhận huy hiệu. Có câu hỏi trắc nghiệm, sắp xếp, ghép đôi, tình huống, mini-game nhặt rác, chế độ trình chiếu và giọng đọc. Đồ họa low-poly ấm áp với cổng làng, cây đa, phố đèn lồng, ruộng bậc thang, rừng tràm, thốt nốt và vịnh đá.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Lobster&display=swap" rel="stylesheet">
 <style>
@@ -33,6 +33,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
  background-image:radial-gradient(circle at 20% 10%,rgba(227,167,47,.12),transparent 40%),radial-gradient(circle at 90% 90%,rgba(179,38,30,.08),transparent 45%)}
 .scroll::before,.scroll::after{content:"";position:absolute;left:-10px;right:-10px;height:14px;background:#8a5a2b;border-radius:8px;border:2px solid var(--ink)}
 .scroll::before{top:-9px}.scroll::after{bottom:-9px}
+#panel .scroll,#book .scroll,#endscr .scroll{border-top:10px solid #8a5a2b;border-bottom:10px solid #8a5a2b}
+#panel .scroll::before,#panel .scroll::after,#book .scroll::before,#book .scroll::after,#endscr .scroll::before,#endscr .scroll::after{display:none}
 .seal{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:10px;background:var(--son);color:#fff3e0;font-family:Lobster,serif;font-size:22px;transform:rotate(-6deg);flex:none}
 #intro{background:linear-gradient(180deg,#f3c58f 0%,#f6d7b0 45%,#9fcf8a 46%,#6fae63 100%)}
 #intro .scroll{max-width:640px;text-align:center}
@@ -72,6 +74,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <div>Chọn một nhân vật. Các nhân vật chỉ khác nhau về trang phục.</div>
   <div class="chars" id="chars"></div>
   <p id="greet"></p>
+  <div id="saved"></div>
   <div class="row">
    <label>Tên hiển thị<input id="inName" maxlength="16" autocomplete="off" placeholder="Ví dụ: Bảo Ngọc"></label>
    <label>Lớp<input id="inCls" maxlength="8" autocomplete="off" placeholder="12A3"></label>
@@ -81,7 +84,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div>
 
 <style>
-#hud{position:fixed;left:12px;top:12px;z-index:10;display:none;gap:8px;flex-direction:column;align-items:flex-start}
+#hud{position:fixed;left:12px;top:12px;z-index:10;display:none;gap:8px;flex-direction:column;align-items:flex-start;max-width:calc(100% - 160px)}
+@media(max-width:600px){#hud{max-width:calc(100% - 120px)}.hbtn button{padding:4px 9px;font-size:13px;min-height:36px}}
+#mgp{display:none;font:inherit;font-weight:600;cursor:pointer;background:#fff3c4}
 .pill{background:rgba(246,236,214,.94);border:2px solid var(--ink);border-radius:14px;padding:8px 12px;font-weight:600}
 #who{font-size:14px}#who b{font-family:Lobster,serif;font-weight:400;font-size:20px;color:var(--son)}
 .bdgs{display:flex;gap:3px;margin-top:4px}.bdgs i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:#d8ccb3}.bdgs i.s{background:#c9ced6}.bdgs i.g{background:var(--gold)}
@@ -92,13 +97,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:600px){#prompt{bottom:150px;max-width:calc(100% - 24px)}}
 #prompt button{box-shadow:0 6px 0 rgba(43,29,18,.4)}
 #toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:30;display:none;max-width:min(560px,calc(100% - 300px))}
-@media(max-width:600px){#toast{top:auto;bottom:210px;max-width:calc(100% - 24px)}}
+@media(max-width:600px){#toast{top:8px;max-width:calc(100% - 24px);font-size:14px}}
 #joy{position:fixed;left:18px;bottom:18px;width:120px;height:120px;border-radius:50%;background:rgba(246,236,214,.35);border:2px solid rgba(43,29,18,.5);z-index:10;display:none;touch-action:none}
 #joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(246,236,214,.9);border:2px solid var(--ink)}
 </style>
 <div id="hud">
  <div class="pill" id="who"></div>
- <div class="hbtn"><button id="bBook">Sổ huy hiệu (B)</button><button id="bHelp">Hướng dẫn</button><button id="bSnd">Nhạc: bật</button></div>
+ <div class="hbtn"><button id="bBook">Sổ huy hiệu (B)</button><button id="bHelp">Hướng dẫn</button><button id="bSnd">Nhạc: bật</button><button id="bTts">Giọng đọc: tắt</button><button id="bPres">Trình chiếu: tắt</button><button id="bSwitch">Đổi người chơi</button></div>
+ <button class="pill" id="mgp" type="button"></button>
 </div>
 <canvas id="mini" width="264" height="264" aria-label="Bản đồ nhỏ"></canvas>
 <div id="prompt"><button class="pri" id="bAct"></button></div>
@@ -125,6 +131,24 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
 .res{text-align:center}.res svg{width:150px;height:150px}
 .res .big{font-family:Lobster,serif;font-size:clamp(30px,5vw,44px);color:var(--son);margin:4px 0}
+
+.prog{text-align:center;margin:4px 0 2px}.prog svg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}.prog small{font-size:13px;color:var(--muted);font-weight:600}
+.case{background:var(--paper2);border-left:6px solid var(--son);padding:12px 14px;border-radius:10px;margin-bottom:6px;font-size:17px}
+.hint{font-size:14px;color:var(--muted);margin:0 0 8px}
+.ordp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.ordc{background:#fff8ea;font-weight:400;text-align:left;flex:1 1 220px}
+.ords{display:grid;gap:6px;min-height:52px;padding:8px;border:2px dashed var(--muted);border-radius:12px}
+.ordi{display:flex;gap:10px;align-items:center;background:#fff8ea;border:2px solid var(--ink);border-radius:10px;padding:6px 10px}
+.ordi b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gold);border:2px solid var(--ink);font-size:13px}
+.ordi.ok{background:#d7f0e1;border-color:var(--jade)}.ordi.no{background:#f8d7d3;border-color:var(--son)}
+.mt{display:grid;gap:8px}.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;background:#fff8ea;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;font-weight:600}
+@media(max-width:600px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.mrow select{font:inherit;font-size:16px;font-weight:400;min-height:44px;width:100%;border:2px solid var(--ink);border-radius:8px;background:var(--paper);padding:4px 8px;color:var(--ink)}
+.mrow select.ok{background:#d7f0e1;border-color:var(--jade)}.mrow select.no{background:#f8d7d3;border-color:var(--son)}
+.qmeta{align-items:center;gap:8px}.say{min-height:34px;padding:2px 12px;font-size:13px}
+#saved{margin:12px 0 4px;font-size:14px}.sv{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sv button{font-size:14px;padding:6px 10px;min-height:40px;background:#fff8ea;font-weight:600}
+body.present #panel .scroll{max-width:1120px;font-size:21px}body.present .q{font-size:30px;line-height:1.3}
+body.present .opt{font-size:23px;padding:14px 18px}body.present .opt b{width:38px;height:38px;font-size:18px}body.present .case{font-size:25px}
+body.present .ph h3{font-size:42px}body.present .tbar{visibility:hidden}body.present .ordc,body.present .mrow,body.present .mrow select{font-size:21px}
 </style>
 <div id="panel" class="scr"><div class="scroll" id="pbody"></div></div>
 
@@ -274,13 +298,132 @@ const B=[
  ['Phẩm chất nào cần cho mọi nghề nghiệp?','Trung thực và trách nhiệm','Chỉ cần giỏi giao tiếp','Chỉ cần ngoại hình','Chỉ cần quen biết','Đó là nền tảng để người lao động được tin tưởng.']]}
 ];
 
-/* ================= LƯU TIẾN ĐỘ ================= */
-const KEY='langTraiNghiem.v1';
-let S={char:null,name:'',cls:'',visited:Array(9).fill(false),best:Array(9).fill(0),tries:Array(9).fill(0),date:Array(9).fill(''),msg:'',done:false};
-try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);S=Object.assign(S,o)}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* ---- Ngân hàng bổ sung: 7 câu trắc nghiệm, 1 sắp xếp, 1 ghép đôi, 2 tình huống mỗi gian ---- */
+const EX=[
+{q:[
+ ['Hành động nào giúp giữ gìn tình bạn lâu dài?','Giữ lời hứa, tôn trọng bí mật của bạn và hỏi han khi bạn gặp khó','Chỉ liên lạc khi cần nhờ việc','Kể chuyện riêng của bạn cho người khác','So bì thành tích với bạn','Tin tưởng và quan tâm là nền tảng của tình bạn bền lâu.'],
+ ['Khi được giao làm nhóm trưởng, em nên làm gì đầu tiên?','Họp nhóm, thống nhất mục tiêu và phân công theo thế mạnh từng người','Tự làm hết cho chắc','Giao việc khó cho bạn ít nói','Chờ thầy cô phân công','Phân công đúng người, đúng việc giúp nhóm làm việc hiệu quả.'],
+ ['Thầy cô góp ý bài làm của em chưa tốt, em nên phản ứng thế nào?','Cảm ơn, hỏi rõ điểm cần sửa và chỉnh lại bài','Buồn và không nộp nữa','Cho rằng thầy cô khắt khe','Than phiền với bạn bè','Góp ý là cơ hội để tiến bộ.'],
+ ['Hoạt động nào là hoạt động theo chủ đề của Đoàn Thanh niên?','Tháng Thanh niên, hiến máu tình nguyện, Mùa hè xanh','Thi học kì','Họp phụ huynh','Kiểm tra sổ đầu bài','Hoạt động Đoàn giúp đoàn viên rèn luyện và cống hiến.'],
+ ['Dấu hiệu nào cho thấy một mối quan hệ trên mạng không lành mạnh?','Người đó đòi gặp riêng, xin ảnh cá nhân hoặc bắt giữ bí mật','Cùng thảo luận bài trong nhóm lớp','Chúc mừng sinh nhật','Chia sẻ tài liệu học tập','Gặp dấu hiệu này cần dừng lại và báo người lớn tin cậy.'],
+ ['Hai bạn trong nhóm cãi nhau gay gắt khi đang họp. Em nên làm gì?','Đề nghị tạm dừng, để mỗi bạn nói lần lượt và tìm điểm chung','Đứng về phía bạn thân','Bỏ ra ngoài','Quay video đăng lên mạng','Hòa giải bắt đầu từ việc lắng nghe từng bên.'],
+ ['Cách tri ân thầy cô ý nghĩa nhất là gì?','Chăm chỉ học tập, rèn luyện và gửi lời cảm ơn chân thành','Tặng quà thật đắt','Chỉ chúc mừng trên mạng','Nghỉ học để đi chơi cùng thầy cô','Sự tiến bộ của học trò là món quà lớn nhất với thầy cô.']],
+ o:{q:'Sắp xếp các bước giải quyết mâu thuẫn với bạn theo đúng thứ tự',items:['Bình tĩnh, kiểm soát cảm xúc','Tìm hiểu nguyên nhân mâu thuẫn','Trao đổi thẳng thắn, lắng nghe nhau','Thống nhất cách giải quyết và làm lành'],e:'Bình tĩnh trước thì mới hiểu đúng nguyên nhân và nói chuyện được với nhau.'},
+ m:{q:'Ghép mỗi tình huống với cách ứng xử phù hợp',pairs:[['Bạn mới chuyển đến lớp','Chủ động làm quen, giới thiệu về trường'],['Thầy cô bị ốm','Thăm hỏi, gửi lời chúc mau khỏe'],['Bạn bị điểm kém, buồn','Động viên, rủ cùng ôn bài'],['Nhóm bất đồng ý kiến','Lắng nghe, phân tích, biểu quyết']],e:'Quan tâm đúng lúc giúp các mối quan hệ thêm gắn bó.'},
+ c:[{q:'Bạn thân rủ em đăng bài "bóc phốt" một bạn khác trong lớp vì bạn ấy làm hỏng việc nhóm.',opts:[['Từ chối, khuyên bạn nói chuyện trực tiếp với bạn kia','Bạn thân: "Ừ, nói thẳng chắc tốt hơn. Cảm ơn cậu."'],['Đăng ẩn danh cho đỡ bị biết','Cô Thảo: "Ẩn danh vẫn làm tổn thương bạn và khiến mâu thuẫn lớn thêm."'],['Bấm thích bài của bạn thân nhưng không viết gì','Cô Thảo: "Một lượt thích cũng là tiếp tay cho việc bêu riếu."']],e:'Mâu thuẫn nên giải quyết trực tiếp, không đưa lên mạng.'},
+ {q:'Lớp được giao trang trí góc truyền thống của trường nhưng nhiều bạn không muốn tham gia.',opts:[['Đề xuất chia nhóm nhỏ theo sở thích: vẽ, viết, chụp ảnh','Lớp trưởng: "Ý hay! Ai cũng có việc hợp với mình."'],['Để vài bạn nhiệt tình làm hết','Cô Thảo: "Như vậy không công bằng và mất ý nghĩa gắn kết."'],['Xin cô cho lớp không làm','Cô Thảo: "Truyền thống trường là việc của mỗi học sinh đó con."']],e:'Giao việc theo sở thích giúp mọi người cùng tham gia.'}]},
+{q:[
+ ['Khi thất bại trong một kì thi, người có ý chí sẽ làm gì?','Phân tích nguyên nhân, điều chỉnh cách học và tiếp tục cố gắng','Cho rằng mình không có khả năng','Đổ lỗi cho đề khó','Bỏ môn đó','Thất bại là bài học nếu biết rút kinh nghiệm.'],
+ ['Câu nào thể hiện tư duy độc lập khi đọc tin trên mạng?','"Tin này từ nguồn nào, có báo chính thống nào đưa không?"','"Nhiều người chia sẻ chắc là đúng"','"Người nổi tiếng nói thì tin"','"Chia sẻ trước rồi tính"','Kiểm chứng nguồn tin là thói quen của người tư duy độc lập.'],
+ ['Thích ứng với thay đổi KHÔNG có nghĩa là gì?','Từ bỏ mọi giá trị và nguyên tắc của bản thân','Học kĩ năng mới','Thay đổi thói quen chưa tốt','Đón nhận cái mới một cách tích cực','Thích ứng nhưng vẫn giữ những giá trị tốt đẹp.'],
+ ['Cách nào giúp em điều chỉnh cảm xúc lo lắng trước kì thi?','Ôn tập có kế hoạch, ngủ đủ, tập thở chậm và chia sẻ với người tin cậy','Thức trắng đêm ôn bài','Uống thật nhiều cà phê','Cố không nghĩ đến kì thi','Chuẩn bị tốt và chăm sóc bản thân giúp giảm lo âu.'],
+ ['Biểu hiện của người giữ cam kết là gì?','Làm đúng điều đã hứa; nếu không làm được thì báo sớm và xin lỗi','Hứa thật nhiều cho mọi người vui','Chỉ giữ lời với người thân','Hứa xong rồi quên','Uy tín được xây từ những lời hứa được giữ.'],
+ ['Bạn trêu chọc khiến em bực mình trước lớp. Cách ứng xử hợp lí là gì?','Giữ bình tĩnh, nói rõ cảm nhận của mình và đề nghị bạn dừng lại','Trêu lại cho bằng','Xô xát với bạn','Im lặng chịu đựng mãi','Nói rõ ràng, tôn trọng giúp bảo vệ bản thân mà không gây xung đột.'],
+ ['Theo đuổi đam mê đúng cách cần gì?','Đặt mục tiêu, rèn luyện đều đặn và cân bằng với việc học','Bỏ hết việc khác','Chờ đủ điều kiện mới bắt đầu','Chỉ làm khi có hứng','Đam mê cần kỉ luật để thành năng lực.']],
+ o:{q:'Sắp xếp các bước thực hiện một kế hoạch cá nhân',items:['Xác định mục tiêu cụ thể','Chia nhỏ công việc và đặt hạn chót','Thực hiện và theo dõi tiến độ','Đánh giá kết quả, điều chỉnh'],e:'Mục tiêu rõ, việc nhỏ có hạn chót và tự đánh giá giúp kế hoạch thành công.'},
+ m:{q:'Ghép mỗi biểu hiện với phẩm chất tương ứng',pairs:[['Không bỏ cuộc dù thất bại nhiều lần','Ý chí'],['Tự kiểm chứng thông tin trước khi tin','Tư duy độc lập'],['Nhanh chóng hòa nhập môi trường mới','Khả năng thích ứng'],['Say mê luyện vẽ mỗi ngày','Đam mê']],e:'Đây là những biểu hiện của sự trưởng thành.'},
+ c:[{q:'Em đã hẹn đi chơi với bạn vào Chủ nhật, nhưng mẹ nhờ trông em nhỏ vì nhà có việc gấp.',opts:[['Gọi cho bạn xin dời lịch, giải thích lí do và ở nhà giúp mẹ','Bạn: "Không sao, tuần sau đi nhé!"'],['Vẫn đi, để em nhỏ ở nhà một mình','Bác hái chè: "Để em nhỏ một mình là rất nguy hiểm con ạ."'],['Không báo gì, cứ để bạn chờ','Bác hái chè: "Thất hứa mà không báo sẽ làm mất lòng tin."']],e:'Biết ưu tiên việc quan trọng và báo trước là biểu hiện trưởng thành.'},
+ {q:'Em được chọn dự thi khoa học kĩ thuật nhưng chưa từng làm và thấy rất lo.',opts:[['Nhận lời, tìm thầy cô hướng dẫn và lập kế hoạch tìm hiểu từng bước','Bác hái chè: "Dám bước ra khỏi vùng quen thuộc là dấu hiệu trưởng thành."'],['Từ chối vì sợ thua','Bác hái chè: "Không thử thì không biết mình làm được đến đâu."'],['Nhận lời nhưng nhờ người khác làm hộ','Bác hái chè: "Như vậy là thiếu trung thực và mình chẳng học được gì."']],e:'Thử thách mới là cơ hội rèn ý chí và khả năng thích ứng.'}]},
+{q:[
+ ['Phương pháp nào giúp em theo dõi chi tiêu?','Ghi chép thu chi hằng ngày vào sổ hoặc ứng dụng','Nhớ đại khái','Chỉ xem số dư cuối tháng','Không cần theo dõi','Ghi chép giúp biết tiền đi đâu để điều chỉnh.'],
+ ['Quy tắc chia tiền 50/30/20 thường được gợi ý như thế nào?','50% nhu cầu thiết yếu, 30% mong muốn, 20% tiết kiệm','50% tiết kiệm, 30% ăn uống, 20% học tập','50% mua sắm, 50% tiết kiệm','Tiêu hết rồi tính','Đây là một gợi ý phổ biến, có thể điều chỉnh theo hoàn cảnh.'],
+ ['Nhận tiền mừng tuổi, cách dùng hợp lí là gì?','Trao đổi với bố mẹ, để dành một phần và chi cho việc có ích','Tiêu hết trong một tuần','Cho bạn vay không ghi lại','Nạp hết vào game','Tiền mừng tuổi là cơ hội tập quản lí tài chính.'],
+ ['Muốn hết run khi nói trước đám đông, em nên làm gì?','Luyện tập trước gương, nói trong nhóm nhỏ rồi tăng dần','Tránh mọi lần phát biểu','Học thuộc lòng thật nhanh','Chờ tự hết','Rèn luyện từng bước giúp tự tin dần.'],
+ ['Tiết kiệm có lợi gì cho học sinh?','Có khoản dự phòng và thực hiện được mục tiêu như mua sách, học kĩ năng','Không có lợi vì chưa đi làm','Chỉ để khoe','Làm mình khó chịu','Tiết kiệm sớm hình thành thói quen tốt cả đời.'],
+ ['Bạn rủ em vay tiền qua ứng dụng "duyệt nhanh 5 phút" để mua điện thoại. Em nên làm gì?','Từ chối vì lãi, phí rất cao và dễ bị đòi nợ quấy rối','Vay ít thôi','Vay giúp bạn','Thử một lần cho biết','Học sinh tuyệt đối tránh vay qua ứng dụng không rõ ràng.'],
+ ['Tự hoàn thiện bản thân bắt đầu từ đâu?','Hiểu rõ bản thân và đặt mục tiêu rèn luyện cụ thể','Thay đổi ngoại hình','Bắt chước thần tượng','Chờ người khác góp ý','Biết mình là bước đầu để tiến bộ.']],
+ o:{q:'Sắp xếp các bước lập kế hoạch tài chính cá nhân',items:['Xác định mục tiêu tài chính','Liệt kê các khoản thu','Lập ngân sách chi tiêu và tiết kiệm','Theo dõi, điều chỉnh hằng tháng'],e:'Có mục tiêu và biết nguồn thu thì mới lập được ngân sách phù hợp.'},
+ m:{q:'Ghép mỗi khoản tiền với loại phù hợp',pairs:[['Mua sách giáo khoa','Khoản cần'],['Trà sữa cuối tuần','Khoản muốn'],['Bỏ heo đất 20.000 đồng','Tiết kiệm'],['Học phí khóa kĩ năng','Đầu tư cho bản thân']],e:'Phân biệt rõ các khoản giúp chi tiêu hợp lí.'},
+ c:[{q:'Em có 500.000 đồng tiết kiệm. Một người lạ nhắn tin mời góp vốn "lãi 30% mỗi tuần".',opts:[['Không tham gia, báo cho bố mẹ và chặn tài khoản','Ông thợ đèn: "Tỉnh táo lắm! Lãi cao bất thường thường là lừa đảo."'],['Góp thử 100.000 đồng xem sao','Ông thợ đèn: "Kẻ lừa đảo hay trả lãi lúc đầu để dụ góp nhiều hơn."'],['Rủ bạn cùng góp cho vui','Ông thợ đèn: "Như vậy con kéo cả bạn vào rủi ro."']],e:'Lợi nhuận "quá tốt để là thật" là dấu hiệu lừa đảo.'},
+ {q:'Em nhận ra mình hay dùng điện thoại đến 1 giờ sáng nên buổi sáng rất mệt.',opts:[['Đặt giờ tắt máy, để điện thoại ngoài phòng ngủ và theo dõi trong 2 tuần','Ông thợ đèn: "Thay đổi bằng việc cụ thể, có theo dõi. Rất tốt!"'],['Uống cà phê buổi sáng cho tỉnh','Ông thợ đèn: "Đó chỉ là chữa triệu chứng, chưa sửa thói quen."'],['Tự hứa "mai sẽ ngủ sớm"','Ông thợ đèn: "Lời hứa chung chung khó thành thói quen."']],e:'Hoàn thiện bản thân cần hành động cụ thể và tự theo dõi.'}]},
+{q:[
+ ['Cách quan tâm ông bà phù hợp với học sinh là gì?','Hỏi han, trò chuyện, giúp ông bà dùng điện thoại, nhắc uống thuốc','Chỉ gặp dịp Tết','Gửi tiền là đủ','Để bố mẹ lo','Sự quan tâm nhỏ hằng ngày mang lại niềm vui lớn cho ông bà.'],
+ ['Lập kế hoạch chi tiêu gia đình giúp gì?','Chủ động trang trải, có khoản dự phòng khi ốm đau, rủi ro','Không cần nếu thu nhập cao','Làm gia đình căng thẳng','Chỉ dành cho người lớn','Kế hoạch giúp gia đình vững vàng trước biến cố.'],
+ ['Gia đình nên có khoản nào để phòng rủi ro?','Quỹ dự phòng và bảo hiểm y tế','Tiền mua sắm Tết','Tiền du lịch','Tiền mua đồ điện tử mới','Quỹ dự phòng giúp gia đình không bị động khi có việc gấp.'],
+ ['Em nhỏ trong nhà làm vỡ đồ. Anh chị nên ứng xử thế nào?','Kiểm tra em có bị thương không, cùng dọn và nhắc em cẩn thận','Mắng em thật nặng','Mách bố mẹ để em bị phạt','Mặc kệ','Anh chị là tấm gương và người bảo vệ em nhỏ.'],
+ ['Thói quen nào làm tăng chi phí sinh hoạt không cần thiết?','Hay mua đồ ăn ngoài, mua sắm theo khuyến mãi dù không cần','Nấu ăn ở nhà','Lập danh sách trước khi đi chợ','Tái sử dụng đồ dùng','Nhận ra thói quen tốn kém là bước đầu tiết kiệm.'],
+ ['Truyền thống gia đình là gì?','Những giá trị, nếp sống tốt đẹp được các thế hệ giữ gìn, trao truyền','Tài sản ông bà để lại','Ngôi nhà cũ','Họ tên dòng họ','Truyền thống là "của để dành" về tinh thần.'],
+ ['Em giúp gia đình tiết kiệm bằng việc nào?','Giữ gìn đồ dùng, dùng lại sách vở còn tốt, tắt điện khi ra khỏi phòng','Đòi đồ mới mỗi năm','Để quạt chạy khi đi học','Bỏ thức ăn thừa','Tiết kiệm là trách nhiệm của mọi thành viên.']],
+ o:{q:'Sắp xếp các bước lập kế hoạch chi tiêu tháng cho gia đình',items:['Thống kê tổng thu nhập của gia đình','Liệt kê các khoản chi bắt buộc','Dành khoản tiết kiệm, dự phòng','Phân bổ phần còn lại cho các khoản khác'],e:'Biết thu, ưu tiên khoản bắt buộc và dự phòng trước khi chi phần còn lại.'},
+ m:{q:'Ghép mỗi người thân với việc em có thể làm để chăm sóc',pairs:[['Ông bà','Trò chuyện, nhắc uống thuốc'],['Bố mẹ','Chia sẻ việc nhà sau giờ làm'],['Em nhỏ','Kèm học, chơi cùng'],['Bản thân','Tự giác học tập, giữ sức khỏe']],e:'Mỗi thành viên cần một kiểu quan tâm khác nhau.'},
+ c:[{q:'Cuối tháng, mẹ than tiền điện tăng gấp rưỡi. Em biết mình hay bật điều hòa cả đêm ở 18°C.',opts:[['Nhận phần trách nhiệm, đặt điều hòa 26–27°C kèm quạt và hẹn giờ tắt','Bà nội: "Cháu ngoan, biết nhận và sửa là quý lắm."'],['Im lặng vì sợ bị mắng','Bà nội: "Im lặng thì tháng sau tiền điện vẫn cao cháu ạ."'],['Đổ cho em nhỏ hay bật tivi','Bà nội: "Đổ lỗi làm cả nhà mất vui."']],e:'Dám nhận trách nhiệm và thay đổi là cách chia sẻ với gia đình.'},
+ {q:'Nhà có đám giỗ ông, bố mẹ bận việc đồng nên còn nhiều thứ chưa chuẩn bị.',opts:[['Gác việc đi chơi, phụ dọn dẹp, bày mâm và tiếp khách','Bà nội: "Có con cháu đỡ đần, ông ở trên cũng vui."'],['Ở trong phòng chơi game','Bà nội: "Ngày giỗ là dịp cả nhà sum họp, cháu ra phụ một tay nhé."'],['Đợi được nhắc mới làm','Bà nội: "Chủ động thì việc nhà nhẹ hơn nhiều."']],e:'Chủ động chung tay giữ gìn nếp nhà là trách nhiệm của con cháu.'}]},
+{q:[
+ ['Dự án tình nguyện nào phù hợp với học sinh THPT?','Quyên góp sách cũ cho thư viện trường vùng khó','Cho vay tiền lấy lãi','Tổ chức đi biển không xin phép','Bán hàng kiếm lời','Dự án vừa sức, an toàn và mang lại lợi ích thật.'],
+ ['Huy động nguồn lực cho dự án cần lưu ý gì?','Minh bạch mục đích, được nhà trường đồng ý và ghi nhận đóng góp','Ép bạn bè đóng góp','Dùng tên trường mà không xin phép','Hứa hẹn quá sức','Huy động đúng cách tạo niềm tin lâu dài.'],
+ ['Đi tình nguyện ở vùng sông nước cần tính trước rủi ro nào?','An toàn khi đi đò, ghe: có áo phao và người lớn đi cùng','Không có rủi ro','Chỉ cần mang điện thoại','Chụp ảnh không đẹp','Kế hoạch an toàn là phần bắt buộc của dự án.'],
+ ['Lễ hội Đua bò Bảy Núi ở An Giang là nét văn hóa của đồng bào nào?','Đồng bào Khmer','Đồng bào H\'Mông','Đồng bào Ê Đê','Đồng bào Tày','Đua bò gắn với dịp lễ Sene Đolta của đồng bào Khmer Nam Bộ.'],
+ ['Gặp người nước ngoài hỏi đường, em nên làm gì?','Lịch sự hướng dẫn bằng từ đơn giản, cử chỉ thân thiện','Lờ đi','Trêu chọc','Đòi tiền chỉ đường','Mỗi người là một "đại sứ" của quê hương.'],
+ ['Biểu hiện của người có tinh thần nhân đạo là gì?','Đồng cảm, sẵn sàng chia sẻ với người gặp khó khăn','Chỉ giúp khi được khen','Giúp để quay video','Thờ ơ với người khác','Nhân đạo xuất phát từ lòng trắc ẩn.'],
+ ['Khi giúp người khó khăn, cần tôn trọng điều gì?','Danh dự, hình ảnh của họ; không phô bày hoàn cảnh của họ','Chụp ảnh cận mặt để đăng','Kể hoàn cảnh của họ cho nhiều người','Đòi họ cảm ơn công khai','Giúp người mà vẫn giữ phẩm giá cho họ.']],
+ o:{q:'Sắp xếp các bước của một dự án tình nguyện',items:['Khảo sát nhu cầu cộng đồng','Lập kế hoạch, phân công','Huy động nguồn lực','Triển khai hoạt động','Đánh giá, rút kinh nghiệm'],e:'Dự án tốt bắt đầu từ nhu cầu thật và kết thúc bằng đánh giá.'},
+ m:{q:'Ghép mỗi hoạt động với giá trị nó lan tỏa',pairs:[['Giao lưu văn hóa với học sinh nước bạn','Hữu nghị'],['Tìm hiểu lễ hội các dân tộc','Đoàn kết dân tộc'],['Quyên góp áo ấm cho vùng cao','Nhân đạo'],['Dọn rác bờ kênh cùng người dân','Trách nhiệm cộng đồng']],e:'Mỗi hoạt động xã hội lan tỏa một giá trị tốt đẹp.'},
+ c:[{q:'Nhóm em quyên góp được 3 triệu đồng. Một bạn đề nghị trích 500.000 đồng liên hoan "thưởng công".',opts:[['Từ chối, công khai thu chi và chỉ dùng tiền đúng mục đích','Anh Bí thư: "Đúng rồi! Tiền quyên góp là niềm tin của mọi người."'],['Đồng ý vì cả nhóm đã vất vả','Anh Bí thư: "Dùng sai mục đích là mất lòng tin, thậm chí vi phạm."'],['Dùng ít thôi, không ai biết','Anh Bí thư: "Minh bạch thì không có chuyện ít hay nhiều."']],e:'Tiền, hàng quyên góp phải dùng đúng mục đích và công khai.'},
+ {q:'Một bạn người Khmer mới chuyển đến lớp, nói tiếng Việt chưa thạo và hay ngồi một mình.',opts:[['Chủ động làm quen, rủ vào nhóm học và tìm hiểu văn hóa của bạn','Anh Bí thư: "Đoàn kết bắt đầu từ một lời làm quen."'],['Để bạn tự hòa nhập','Anh Bí thư: "Bạn ấy đang cần một người chủ động đấy."'],['Nhại giọng bạn cho vui','Anh Bí thư: "Trêu chọc tiếng nói là thiếu tôn trọng."']],e:'Tôn trọng và giúp đỡ bạn khác dân tộc là thể hiện tinh thần đoàn kết.'}]},
+{q:[
+ ['Núi Cấm (Thiên Cấm Sơn) ở An Giang là ngọn núi nổi tiếng của vùng nào?','Vùng Bảy Núi (Thất Sơn)','Vùng Tây Bắc','Vùng Tây Nguyên','Vùng Đông Bắc','Núi Cấm là ngọn núi cao nhất vùng Bảy Núi.'],
+ ['Khi tham quan chùa, đình, cần lưu ý gì?','Ăn mặc lịch sự, nói nhỏ, không chạm vào hiện vật','Leo lên tượng chụp ảnh','Viết tên lên cột','Mang đồ ăn vào chính điện','Tôn trọng di tích là tôn trọng văn hóa.'],
+ ['Nguyên nhân nào làm suy giảm cảnh quan thiên nhiên?','Khai thác quá mức, xây dựng tràn lan và rác thải','Trồng cây xanh','Du lịch có trách nhiệm','Bảo tồn di tích','Cần phát triển hài hòa với bảo tồn.'],
+ ['Rác nào nên bỏ vào thùng tái chế?','Chai nhựa sạch, lon, giấy báo','Vỏ chuối','Hộp xốp dính dầu mỡ','Thức ăn thừa','Phân loại đúng giúp tái chế hiệu quả.'],
+ ['Rác hữu cơ như vỏ trái cây có thể xử lí thế nào?','Ủ làm phân bón cho cây','Đốt ngoài đồng','Thả xuống kênh','Trộn chung với pin cũ','Ủ phân vừa giảm rác vừa có ích cho cây trồng.'],
+ ['Pin cũ cần xử lí thế nào?','Gom riêng, đưa đến điểm thu hồi rác nguy hại','Bỏ chung thùng rác','Chôn trong vườn','Đốt','Pin chứa kim loại nặng gây ô nhiễm.'],
+ ['Một cảnh quan được bảo tồn tốt mang lại lợi ích gì?','Giữ cân bằng sinh thái, phát triển du lịch bền vững, tạo sinh kế cho người dân','Chỉ đẹp để chụp ảnh','Không có lợi ích kinh tế','Cản trở phát triển','Bảo tồn và phát triển đi cùng nhau.']],
+ o:{q:'Sắp xếp các bước của chiến dịch "Ruộng xanh không rác"',items:['Khảo sát những điểm có nhiều rác','Lập kế hoạch, chuẩn bị dụng cụ','Ra quân thu gom, phân loại rác','Tuyên truyền và duy trì định kì'],e:'Chiến dịch hiệu quả cần khảo sát trước và duy trì lâu dài.'},
+ m:{q:'Ghép mỗi loại rác với thùng phù hợp',pairs:[['Vỏ chai nhựa','Tái chế'],['Vỏ chuối','Hữu cơ'],['Pin cũ','Rác nguy hại'],['Hộp xốp dính dầu','Rác còn lại']],e:'Phân loại tại nguồn giúp xử lí rác dễ hơn.'},
+ c:[{q:'Nhóm bạn em định khắc tên lên tảng đá trên đỉnh núi "cho nhớ chuyến đi".',opts:[['Ngăn các bạn và đề nghị chụp ảnh tập thể thay thế','Chị Mỷ: "Ảnh đẹp mà cảnh vẫn nguyên vẹn. Cảm ơn bạn!"'],['Khắc nhỏ thôi cho khó thấy','Chị Mỷ: "Nhỏ hay lớn thì đá cũng mang vết mãi mãi."'],['Kệ các bạn, mình không khắc là được','Chị Mỷ: "Bạn có thể giữ cảnh đẹp chỉ bằng một lời nhắc."']],e:'Nhắc nhở đúng lúc là một cách bảo tồn cảnh quan.'},
+ {q:'Kênh gần nhà em đầy túi ni lông sau mùa nước nổi.',opts:[['Rủ chi đoàn lập kế hoạch vớt rác, phân loại và làm bảng nhắc nhở','Chị Mỷ: "Hành động chung của nhiều người mới tạo thay đổi."'],['Đăng ảnh than phiền lên mạng','Chị Mỷ: "Than phiền chưa làm kênh sạch hơn."'],['Chờ nước rút cho rác tự trôi','Chị Mỷ: "Rác chỉ trôi sang nơi khác thôi."']],e:'Hành động tập thể có kế hoạch mang lại hiệu quả thật.'}]},
+{q:[
+ ['Loài nào là "cư dân" quen thuộc của rừng tràm Trà Sư?','Cò, vạc, chim điên điển','Gấu Bắc Cực','Chim cánh cụt','Lạc đà','Trà Sư là nơi cư trú của nhiều loài chim nước.'],
+ ['Sách Đỏ Việt Nam ghi tên những loài nào?','Loài động, thực vật quý hiếm có nguy cơ tuyệt chủng','Loài nuôi phổ biến','Loài ngoại lai','Loài có màu đỏ','Sách Đỏ giúp xác định loài cần ưu tiên bảo vệ.'],
+ ['Hành động nào gây hại cho đa dạng sinh học?','Thả cá ngoại lai xuống sông, hồ','Trồng cây bản địa','Bảo vệ rừng','Không săn bắt chim','Loài ngoại lai có thể lấn át loài bản địa.'],
+ ['Biến đổi khí hậu gây hậu quả gì ở đồng bằng sông Cửu Long?','Xâm nhập mặn, sạt lở, thời tiết thất thường','Tuyết rơi nhiều','Hết mưa vĩnh viễn','Không ảnh hưởng gì','Đồng bằng sông Cửu Long chịu ảnh hưởng nặng của biến đổi khí hậu.'],
+ ['Vì sao dùng điện tiết kiệm giúp bảo vệ tự nhiên?','Giảm khí thải từ việc sản xuất điện','Vì nhà tối hơn','Không liên quan','Chỉ để đỡ tốn tiền','Năng lượng tiết kiệm được là khí thải được giảm.'],
+ ['Đi xuồng trong rừng tràm, du khách nên làm gì?','Giữ yên lặng, không cho chim ăn, không xả rác','Gõ mạn xuồng cho chim bay','Bẻ cành làm kỉ niệm','Bật nhạc to','Không làm phiền là cách tôn trọng động vật.'],
+ ['Tuyên truyền bảo vệ động vật hoang dã hiệu quả bằng cách nào?','Làm video ngắn kể câu chuyện một loài, kèm việc làm cụ thể','Chia sẻ hình ảnh máu me gây sốc','Chỉ trích người khác','Viết bài thật dài','Câu chuyện gần gũi dễ chạm đến người xem.']],
+ o:{q:'Sắp xếp các bước làm video tuyên truyền bảo vệ một loài chim',items:['Tìm hiểu thông tin về loài chim','Viết kịch bản với thông điệp ngắn','Quay và dựng video','Chia sẻ, ghi nhận phản hồi'],e:'Thông tin đúng là nền tảng của một sản phẩm tuyên truyền.'},
+ m:{q:'Ghép mỗi loài với nơi sống nổi tiếng ở Việt Nam',pairs:[['Sếu đầu đỏ','Tràm Chim (Đồng Tháp)'],['Voọc chà vá chân nâu','Sơn Trà (Đà Nẵng)'],['Cò, vạc, điên điển','Rừng tràm Trà Sư (An Giang)'],['Voọc mông trắng','Vân Long (Ninh Bình)']],e:'Bảo vệ nơi sống là bảo vệ loài.'},
+ c:[{q:'Ở chợ, em thấy người bán rùa núi và chim rừng làm "đặc sản".',opts:[['Không mua, ghi lại thông tin và báo kiểm lâm hoặc đường dây nóng','Chú Tư: "Báo đúng nơi là cách bảo vệ hiệu quả nhất."'],['Mua về thả để làm phúc','Chú Tư: "Mua là tiếp tay, người bán sẽ bẫy thêm."'],['Chụp ảnh đăng mạng chê bai','Chú Tư: "Đăng mạng không giúp con vật được cứu."']],e:'Không mua và báo cho cơ quan chức năng.'},
+ {q:'Trường phát động giảm rác nhựa nhưng căng tin vẫn dùng ly nhựa một lần.',opts:[['Đề xuất mang bình nước riêng và căng tin giảm giá khi dùng ly cá nhân','Chú Tư: "Giải pháp vừa cụ thể vừa có lợi cho mọi người."'],['Tẩy chay căng tin','Chú Tư: "Tẩy chay dễ gây căng thẳng mà chưa giải quyết gốc rễ."'],['Không làm gì vì việc nhỏ','Chú Tư: "Mỗi ngày hàng trăm ly là không nhỏ đâu con."']],e:'Giải pháp hay là giải pháp mọi người cùng làm được.'}]},
+{q:[
+ ['Thợ điện cần tuân thủ quy tắc an toàn nào?','Ngắt nguồn, dùng dụng cụ cách điện, kiểm tra hết điện trước khi làm','Làm khi tay ướt cho nhanh','Không cần ngắt điện','Làm trên cao không cần dây an toàn','Điện giật có thể gây tử vong.'],
+ ['Kĩ năng mềm nào nhà tuyển dụng thường đánh giá cao?','Giao tiếp, làm việc nhóm, giải quyết vấn đề','Chỉ cần điểm cao','Ít nói','Chỉ làm việc một mình','Kĩ năng mềm giúp phát huy kĩ năng chuyên môn.'],
+ ['Nhóm nghề nào gắn với thế mạnh nông nghiệp của An Giang?','Kĩ sư nông nghiệp, chế biến nông sản, thủy sản','Khai thác than','Trồng chè Shan tuyết','Khai thác dầu khí ngoài khơi','Nghề gắn với lợi thế địa phương có nhiều cơ hội.'],
+ ['Robot và tự động hóa làm thay đổi thị trường lao động thế nào?','Giảm việc lặp lại, tăng nhu cầu người vận hành, bảo trì, lập trình','Mọi nghề đều biến mất','Không thay đổi gì','Chỉ ảnh hưởng nghề nông','Người lao động cần nâng cấp kĩ năng liên tục.'],
+ ['Khi đi trải nghiệm ở xưởng sản xuất, em cần làm gì?','Mặc đồ bảo hộ, nghe hướng dẫn an toàn, ghi chép và đặt câu hỏi','Tự ý bật máy','Chụp ảnh khắp nơi không xin phép','Đi lại tự do','Nội quy xưởng là để bảo vệ chính em.'],
+ ['Làm việc trên cao (xây dựng) cần trang bị gì?','Mũ bảo hộ, dây đai an toàn, giày chống trượt','Dép lê cho nhẹ','Không cần gì nếu cẩn thận','Chỉ cần găng tay','Ngã cao là tai nạn lao động rất nguy hiểm.'],
+ ['Học tập suốt đời là gì?','Liên tục cập nhật kiến thức, kĩ năng trong suốt quá trình làm việc','Học cho xong đại học','Chỉ học khi bị bắt buộc','Lấy càng nhiều bằng càng tốt','Đó là yêu cầu với người lao động thời chuyển đổi số.']],
+ o:{q:'Sắp xếp các bước tìm hiểu một nghề',items:['Chọn nghề em quan tâm','Tìm thông tin: công việc, yêu cầu, thu nhập','Trải nghiệm hoặc phỏng vấn người làm nghề','Đối chiếu với bản thân, ghi nhận xét'],e:'Thông tin và trải nghiệm thật giúp em đánh giá đúng sự phù hợp.'},
+ m:{q:'Ghép mỗi nghề với trang bị bảo hộ cần thiết',pairs:[['Thợ hàn','Mặt nạ hàn, găng tay da'],['Công nhân xây dựng','Mũ bảo hộ, dây đai an toàn'],['Kĩ thuật viên phòng thí nghiệm','Áo blouse, kính, găng tay'],['Thợ điện','Dụng cụ và ủng cách điện']],e:'Mỗi nghề có nguy cơ riêng nên cần trang bị phù hợp.'},
+ c:[{q:'Em làm thêm ở một xưởng cơ khí nhỏ. Chủ xưởng bảo "khỏi đeo kính, làm cho nhanh".',opts:[['Lịch sự đề nghị được dùng kính bảo hộ; nếu không có thì không làm phần việc đó','Chị kĩ sư: "Không công việc nào đáng đánh đổi đôi mắt."'],['Làm theo cho vừa lòng chủ','Chị kĩ sư: "Mạt kim loại bắn vào mắt có thể gây hỏng mắt."'],['Nheo mắt làm thật cẩn thận','Chị kĩ sư: "Cẩn thận không thay được đồ bảo hộ."']],e:'An toàn lao động luôn đặt lên trước tốc độ.'},
+ {q:'Em muốn biết nghề kĩ thuật viên điện tử có hợp với mình không.',opts:[['Hỏi thầy cô, phỏng vấn người làm nghề và xin đi trải nghiệm một buổi','Nghệ nhân: "Thấy tận mắt, làm tận tay mới biết mình hợp nghề không."'],['Xem một video quảng cáo là đủ','Nghệ nhân: "Quảng cáo chỉ kể phần đẹp của nghề."'],['Chọn luôn vì nghe nói lương cao','Nghệ nhân: "Lương là một yếu tố, còn phải hợp với bản thân."']],e:'Trải nghiệm thực tế là cách tìm hiểu nghề đáng tin cậy.'}]},
+{q:[
+ ['Nhóm nghề kĩ thuật, công nghệ cần những năng lực nào?','Tư duy logic, kĩ năng thực hành, tính cẩn thận','Chỉ cần ngoại hình','Chỉ cần nói hay','Không cần gì đặc biệt','Mỗi nhóm nghề đòi hỏi năng lực riêng.'],
+ ['Học nghề sau THPT là lựa chọn như thế nào?','Một con đường chính đáng: ra nghề sớm và có thể học liên thông','Chỉ dành cho học sinh yếu','Không có tương lai','Không được học tiếp','Có nhiều con đường dẫn đến thành công.'],
+ ['Vì sao khi chọn nghề cần xem nhu cầu thị trường lao động?','Để có cơ hội việc làm sau khi tốt nghiệp','Để chọn nghề đông người làm nhất','Không cần xem','Để chọn nghề nhàn nhất','Kết hợp sở thích, năng lực và nhu cầu xã hội.'],
+ ['Thể hiện sự tự tin trong buổi phỏng vấn tuyển sinh bằng cách nào?','Chuẩn bị kĩ, trả lời rõ ràng, trung thực về bản thân','Nói thật nhiều','Phóng đại thành tích','Né câu hỏi khó','Tự tin đến từ sự chuẩn bị.'],
+ ['Hồ sơ năng lực (portfolio) của học sinh nên có gì?','Sản phẩm học tập, giấy chứng nhận, hoạt động đã tham gia và bài học rút ra','Chỉ bảng điểm','Ảnh cá nhân thật đẹp','Danh sách bạn bè','Portfolio cho thấy em đã làm được gì.'],
+ ['Ai là người quyết định cuối cùng về nghề nghiệp của em?','Chính em, sau khi lắng nghe gia đình, thầy cô','Bạn thân','Người nổi tiếng','Mạng xã hội','Em là người sống với lựa chọn đó.'],
+ ['Rèn phẩm chất trách nhiệm cho nghề tương lai từ bây giờ bằng cách nào?','Hoàn thành việc học, việc lớp đúng hạn và chịu trách nhiệm về kết quả','Đợi đi làm mới rèn','Chỉ làm việc mình thích','Né việc khó','Phẩm chất nghề nghiệp được rèn từ thói quen hằng ngày.']],
+ o:{q:'Sắp xếp các bước ra quyết định chọn ngành',items:['Tìm hiểu bản thân: sở thích, năng lực','Tìm hiểu nghề và thị trường lao động','Tìm hiểu cơ sở đào tạo phù hợp','Trao đổi với gia đình, thầy cô và quyết định'],e:'Hiểu mình, hiểu nghề, hiểu trường rồi mới quyết định.'},
+ m:{q:'Ghép mỗi nhóm sở thích (mô hình Holland) với nghề tiêu biểu',pairs:[['Kĩ thuật (R)','Kĩ sư cơ khí'],['Nghiên cứu (I)','Nhà khoa học'],['Nghệ thuật (A)','Nhà thiết kế đồ họa'],['Xã hội (S)','Giáo viên']],e:'Holland là công cụ tham khảo, cần kết hợp với tự đánh giá năng lực.'},
+ c:[{q:'Bố mẹ muốn em học Y, còn em thích và học tốt các môn kĩ thuật, công nghệ.',opts:[['Tìm hiểu kĩ cả hai ngành, trình bày với bố mẹ bằng thông tin và kế hoạch của mình','Ông lão hải đăng: "Lí lẽ rõ ràng thì người thân sẽ lắng nghe."'],['Nghe theo bố mẹ cho xong','Ông lão hải đăng: "Học ngành không hợp rất dễ chán nản giữa đường."'],['Giận dỗi, không nói chuyện','Ông lão hải đăng: "Im lặng làm khoảng cách xa thêm."']],e:'Đối thoại có căn cứ giúp cả nhà cùng đi đến quyết định tốt.'},
+ {q:'Còn 3 tháng nữa là thi tốt nghiệp, em vẫn chưa biết chọn ngành gì.',opts:[['Làm trắc nghiệm sở thích, xem thông tin tuyển sinh và hỏi giáo viên hướng nghiệp','Ông lão hải đăng: "Bắt đầu từ hiểu mình, con sẽ thấy hướng."'],['Chọn theo bạn thân','Ông lão hải đăng: "Mỗi con thuyền một hướng gió riêng."'],['Đợi có điểm rồi tính','Ông lão hải đăng: "Chờ đến phút cuối dễ chọn vội."']],e:'Chủ động tìm hiểu sớm giúp chọn ngành chín chắn.'}]}
+];
+B.forEach((b,i)=>b.q.push(...EX[i].q));
+
+/* ================= LƯU TIẾN ĐỘ (mỗi người chơi một hồ sơ) ================= */
+const LKEY='ltn.players',OLD='langTraiNghiem.v1';
+const blank=()=>({char:null,name:'',cls:'',visited:Array(9).fill(false),best:Array(9).fill(0),tries:Array(9).fill(0),date:Array(9).fill(''),bonus:Array(9).fill(0),msg:'',done:false});
+let S=blank();
+const pkey=(n,c)=>'ltn.p.'+(n.trim()+'|'+c.trim()).toLowerCase();
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let players=lsGet(LKEY);if(!Array.isArray(players))players=[];
+{const o=lsGet(OLD);if(o&&o.name&&!players.length){const p=Object.assign(blank(),o);p.cls=p.cls||'';lsSet(pkey(p.name,p.cls),p);players=[{name:p.name,cls:p.cls,char:p.char,b:(p.best||[]).filter(v=>v>=4).length}];lsSet(LKEY,players)}}
 const badges=()=>S.best.filter(v=>v>=4).length;
 const tier=i=>S.best[i]>=6?'g':S.best[i]>=4?'s':'';
+function loadPlayer(n,c){const d=blank();S=Object.assign(d,lsGet(pkey(n,c))||{});S.name=n;S.cls=c;['visited','best','tries','date','bonus'].forEach(k=>{if(!Array.isArray(S[k])||S[k].length!==9)S[k]=d[k]})}
+function save(){if(!S.name)return;lsSet(pkey(S.name,S.cls),S);const k=pkey(S.name,S.cls),i=players.findIndex(p=>pkey(p.name,p.cls)===k),e={name:S.name,cls:S.cls,char:S.char,b:badges()};if(i>=0)players.splice(i,1);players.unshift(e);players=players.slice(0,60);lsSet(LKEY,players)}
 const today=()=>{const d=new Date();return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()};
 const $=id=>document.getElementById(id);
 
@@ -325,17 +468,24 @@ function badgeSVG(i,t){
 }
 
 /* ================= MÀN CHỌN NHÂN VẬT ================= */
-let pickId=S.char||'an';
+let pickId='an';
 function drawChars(){
  $('chars').innerHTML=CHARS.map(c=>`<button class="ch" data-id="${c.id}" aria-pressed="${c.id===pickId}">${avatarSVG(c)}${c.name}<small>${c.d}</small></button>`).join('');
  const c=CHARS.find(x=>x.id===pickId);$('greet').textContent=c.name+': '+c.hi;
 }
+function drawSaved(){
+ const w=$('saved');w.innerHTML='';if(!players.length)return;
+ const h=document.createElement('b');h.textContent='Người chơi đã lưu trên máy này (chạm để chọn):';w.append(h);
+ const sv=document.createElement('div');sv.className='sv';w.append(sv);
+ players.slice(0,16).forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent=p.name+(p.cls?' · '+p.cls:'')+' · '+(p.b||0)+'/9';
+  b.onclick=()=>{$('inName').value=p.name;$('inCls').value=p.cls||'';if(p.char){pickId=p.char;drawChars()}$('bEnter').focus()};sv.append(b)});
+}
 $('chars').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b)return;pickId=b.dataset.id;drawChars();tone(880,.4,'sine',.06)});
-$('inName').value=S.name;$('inCls').value=S.cls;
-$('bStart').onclick=()=>{ac();$('intro').style.display='none';$('pick').style.display='flex';drawChars()};
+function showPick(){$('intro').style.display='none';$('pick').style.display='flex';drawChars();drawSaved()}
+$('bStart').onclick=()=>{ac();showPick()};
 $('bEnter').onclick=()=>{
- const n=$('inName').value.trim();if(!n){$('inName').focus();$('inName').placeholder='Hãy nhập tên của con';return}
- S.char=pickId;S.name=n;S.cls=$('inCls').value.trim();save();
+ const n=$('inName').value.trim(),c=$('inCls').value.trim();if(!n){$('inName').focus();$('inName').placeholder='Hãy nhập tên của con';return}
+ loadPlayer(n,c);S.char=pickId;save();
  $('pick').style.display='none';startGame();
 };
 
@@ -478,6 +628,55 @@ const well=new THREE.Group();well.add(cyl(1,1.1,1,0x9a948a,0,.5,0,12));well.add(
 const odo=person({shirt:0x3b3b5a,pants:0x3b3b5a,dress:1,hat:'quai',hair:0xdddddd,skin:0xe8bb90});odo.position.set(4.2,0,40.5);odo.rotation.y=-Math.PI/2;scene.add(odo);
 scene.add(box(1.4,.7,.9,0x7a4f2a,3.2,.35,40.5));col(3.6,40.5,1.1);
 
+// ---- Góc An Giang: thốt nốt, chợ nổi, Núi Cấm ----
+function thotnot(x,z,h){const g=new THREE.Group();h=h||7;g.add(cyl(.16,.26,h,0x5e4630,0,h/2,0,6));
+ for(let k=0;k<10;k++){const a=k/10*Math.PI*2;const l=cone(.45,2.3,k%2?0x3f7a35:0x4e8f3f,Math.cos(a)*.95,h+.25,Math.sin(a)*.95,4);l.rotation.order='YXZ';l.rotation.y=-a;l.rotation.z=-1.05;g.add(l)}
+ g.add(sph(.45,0x4a3a22,0,h-.25,0,0));g.position.set(x,0,z);return g}
+for(let i=0;i<18;i++){const a=Math.random()*Math.PI*2,r=50+Math.random()*16;scene.add(thotnot(Math.cos(a)*r,Math.sin(a)*r,6+Math.random()*3))}
+for(const [x,z,h] of [[12.5,40.5,7.5],[15.5,37,6.5],[17,41.5,8]]){scene.add(thotnot(x,z,h));col(x,z,.5)}
+{const post=box(.25,2.4,.25,0x5e3a22,11.6,1.2,35.2);scene.add(post);
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.2),new THREE.MeshBasicMaterial({map:signTex('Góc An Giang','Thốt nốt · Chợ nổi · Núi Cấm')}));sg.position.set(11.6,2.7,35.2);sg.rotation.y=-.9;scene.add(sg);col(11.6,35.2,.5)}
+{const w=mesh(new THREE.PlaneGeometry(6,15),new THREE.MeshLambertMaterial({color:0x5aa0b0,flatShading:true}),-17,.06,38,false);w.rotation.x=-Math.PI/2;w.rotation.z=.35;scene.add(w);
+ const ghe=new THREE.Group();ghe.add(box(1.6,.6,4.4,0x6b4a2b,0,.3,0));ghe.add(box(1.4,.9,1.6,0x8a6a45,0,.9,-.6));const rf=cyl(.9,.9,1.6,0x3b5a3a,0,1.45,-.6,8);rf.rotation.x=Math.PI/2;rf.scale.y=1;ghe.add(rf);
+ ghe.add(cyl(.05,.05,4.6,0x8a6a45,0,2.4,1.4,5));for(const [c,y] of [[0xe3a72f,4.3],[0x3f8f3a,3.9],[0xc0392b,3.5]])ghe.add(sph(.28,c,.25,y,1.4,0));
+ ghe.position.set(-17,0,38);ghe.rotation.y=.35;scene.add(ghe);col(-17,38,3)}
+{const nc=cyl(4,27,32,0x5c8a55,0,16,-84,8);nc.castShadow=false;scene.add(nc);
+ const ch=box(4,2,3,0xe3a72f,0,33,-84);ch.castShadow=false;scene.add(ch);const cr=cone(3.4,1.8,0x8b2c1f,0,34.9,-84,4);cr.rotation.y=Math.PI/4;cr.castShadow=false;scene.add(cr)}
+
+// ---- Mini-game nhặt rác ở Gian 6 ----
+const TRASH=[['Vỏ chai nhựa',1,0x7fc8e8],['Lon nước ngọt',1,0xc0392b],['Giấy báo cũ',1,0xd9d2c0],['Vỏ chuối',0,0xf2d14a],['Bã mía',0,0xcbb27a],['Vỏ dưa hấu',0,0x3f8f3a],['Hộp xốp dính dầu',2,0xffffff],['Túi ni lông bẩn',2,0x9a9a9a]];
+const BINS=[['Hữu cơ',0x3f8f3a],['Tái chế',0x2a5d8f],['Rác còn lại',0x555555]];
+const SPOTS=[[-6,3.2],[-4.5,4.6],[-2,5],[.2,5.2],[2.2,5],[4.6,4.6],[6.4,3],[7.2,.4]];
+BINS.forEach((b,k)=>{BOOTHS[5].g.add(cyl(.42,.36,1,b[1],-6.8+k*1.05,.5,-1.6,10));BOOTHS[5].g.add(cyl(.46,.46,.08,0x2b2b2b,-6.8+k*1.05,1.04,-1.6,10))});
+let mg=null;
+function startMG(){
+ closeAll();quiz=null;endMG();const g=BOOTHS[5].g;g.updateMatrixWorld(true);
+ mg={items:shuf(TRASH.map((_,k)=>k)).map((t,j)=>{const w=g.localToWorld(new THREE.Vector3(SPOTS[j][0],0,SPOTS[j][1])),o=new THREE.Group(),d=TRASH[t];
+  o.add(/chai/.test(d[0])?cyl(.16,.16,.6,d[2],0,.3,0):/Lon/.test(d[0])?cyl(.15,.15,.34,d[2],0,.17,0):/chuối|dưa/.test(d[0])?sph(.3,d[2],0,.2,0,0):box(.5,.18,.4,d[2],0,.1,0));
+  const ring=mesh(new THREE.TorusGeometry(.65,.06,6,24),new THREE.MeshBasicMaterial({color:0xffd26a}),0,.05,0,false);ring.rotation.x=Math.PI/2;o.add(ring);
+  o.position.set(w.x,0,w.z);scene.add(o);return{o,t,taken:false}}),ok:0,done:0,cur:null};
+ updMG();toast('Nhặt 8 món rác có vòng sáng quanh Gian 6 rồi chọn đúng thùng!');speak('Hãy nhặt tám món rác có vòng sáng và bỏ vào đúng thùng.');
+}
+function updMG(){const p=$('mgp');if(!mg){p.style.display='none';return}p.style.display='block';p.textContent='Nhặt rác: '+mg.done+'/8 · đúng '+mg.ok+' · Dừng'}
+function sortTrash(k){
+ if(!mg||mg.cur==null)return;const it=mg.items[mg.cur],d=TRASH[it.t],ok=d[1]===k;
+ it.taken=true;scene.remove(it.o);mg.done++;if(ok){mg.ok++;chime()}else thud();mg.cur=null;updMG();
+ if(mg.done>=8){const sc=mg.ok,pass=sc>=6;S.bonus[5]=Math.max(S.bonus[5]||0,sc);save();mg=null;updMG();
+  openPanel(`<div class="res"><div class="big">${pass?'Người giữ ruộng!':'Cố thêm chút nữa!'}</div><p>Con phân loại đúng <b>${sc}/8</b> món rác.</p><p>Chị Mỷ: "${pass?'Ruộng sạch rồi, cảm ơn bạn! Dấu ấn Người giữ ruộng đã vào Sổ huy hiệu.':'Đúng từ 6 món là nhận dấu ấn Người giữ ruộng. Chơi lại nhé!'}"</p>
+  <ul class="req" style="text-align:left">${TRASH.map(t=>`<li>${t[0]} → <b>${BINS[t[1]][0]}</b></li>`).join('')}</ul></div><div class="acts"><button data-x="mg">Chơi lại</button><button class="pri" data-x="close">Về làng</button></div>`);
+  if(pass)fanfare();
+ }else{closeAll();toast((ok?'Đúng rồi! ':'Chưa đúng. ')+d[0]+' bỏ vào thùng '+BINS[d[1]][0]+'.')}
+}
+function endMG(){if(!mg)return;mg.items.forEach(it=>{if(!it.taken)scene.remove(it.o)});mg=null;updMG()}
+function mgTick(t){
+ if(!mg)return;mg.items.forEach(it=>{if(!it.taken){it.o.children[0].position.y=.15+Math.sin(t*3+it.t)*.08;it.o.children[1].scale.setScalar(1+Math.sin(t*4)*.08)}});
+ if(mg.cur!=null||uiOpen())return;
+ mg.items.forEach((it,j)=>{if(mg.cur==null&&!it.taken&&Math.hypot(pos.x-it.o.position.x,pos.z-it.o.position.z)<1.5){mg.cur=j;const d=TRASH[it.t];
+  openPanel(`<div class="ph"><span class="seal">6</span><div><h3>Nhặt được: ${d[0]}</h3><small>Bỏ vào thùng nào? (phím 1, 2, 3)</small></div></div><div class="opts">${BINS.map((b,k)=>`<button class="opt" data-x="bin" data-k="${k}"><b style="background:${hex(b[1])};color:#fff">${k+1}</b><span>Thùng ${b[0]}</span></button>`).join('')}</div>`);
+  speak('Nhặt được '+d[0]+'. Bỏ vào thùng nào?')}});
+}
+$('mgp').onclick=()=>{endMG();toast('Đã dừng mini-game. Có thể chơi lại ở Gian 6.')};
+
 // Người chơi
 let player=null;
 const pos=new THREE.Vector3(0,0,44),vel=new THREE.Vector3();let yaw=Math.PI,face=Math.PI,walkT=0;
@@ -488,7 +687,8 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==
  if(e.key==='e'||e.key==='E'||e.key===' '){if(!uiOpen()&&$('prompt').style.display==='block'){e.preventDefault();$('bAct').click()}}
  if((e.key==='b'||e.key==='B')&&player&&!$('panel').style.display.includes('flex'))toggleBook();
  if(e.key==='Escape'){closeAll()}
- if(quiz&&!quiz.answered&&/^[1-4]$/.test(e.key))answer(+e.key-1);
+ if(quiz&&!quiz.answered&&/^[1-4]$/.test(e.key))pickOpt(+e.key-1);
+ if(mg&&mg.cur!=null&&/^[1-3]$/.test(e.key))sortTrash(+e.key-1);
 });
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 let drag=null;
@@ -504,7 +704,7 @@ function jmove(e){const r=joy.getBoundingClientRect();let dx=e.clientX-r.left-60
 
 /* ================= GIAO DIỆN ================= */
 const uiOpen=()=>['panel','book','endscr','pick','intro'].some(id=>$(id).style.display==='flex');
-function closeAll(){if(quiz&&!quiz.finished)return;$('panel').style.display='none';$('book').style.display='none';stopTimer()}
+function closeAll(){if(quiz&&!quiz.finished)return;if(mg&&mg.cur!=null)mg.cur=null;hush();$('panel').style.display='none';$('book').style.display='none';stopTimer()}
 let toastT=0;function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>$('toast').style.display='none',3200)}
 function refreshHUD(){
  $('who').innerHTML='';const b=document.createElement('b');b.textContent=S.name;$('who').append(b,document.createTextNode(' · '+(S.cls||'lớp ?')+' · '+badges()+'/9 huy hiệu'));
@@ -520,9 +720,13 @@ $('bBook').onclick=()=>toggleBook();
 function showHelp(){
  openPanel(`<div class="ph"><span class="seal">Đồ</span><div><h3>Hướng dẫn</h3><small>Ông Đồ ở cổng làng</small></div></div>
  <ul class="req"><li><b>Di chuyển:</b> phím W A S D hoặc mũi tên; trên điện thoại dùng cần điều khiển góc trái.</li>
- <li><b>Xoay góc nhìn:</b> kéo chuột hoặc vuốt trên màn hình.</li><li><b>Nói chuyện:</b> đến gần gian hàng, nhấn E hoặc chạm nút đỏ.</li>
+ <li><b>Xoay góc nhìn:</b> kéo chuột hoặc vuốt trên màn hình.</li><li><b>Nói chuyện:</b> đến gần gian hàng, nhấn E hoặc chạm nút đỏ. Trả lời nhanh bằng phím 1–4.</li>
+ <li><b>Dạng câu hỏi:</b> trắc nghiệm, sắp xếp thứ tự (chạm lần lượt các thẻ), ghép đôi (chọn ở ô bên phải), xử lí tình huống.</li>
+ <li><b>Mini-game:</b> ở Gian 6, nhặt rác có vòng sáng và chọn đúng thùng để nhận dấu ấn Người giữ ruộng.</li>
+ <li><b>Giọng đọc:</b> đọc to lời nhân vật và câu hỏi (cần máy có giọng tiếng Việt). <b>Trình chiếu:</b> chữ to, không tính giờ, để cả lớp cùng chơi trên tivi.</li>
+ <li><b>Đổi người chơi:</b> mỗi tên và lớp có tiến độ riêng, nhiều học sinh dùng chung một máy vẫn không bị lẫn.</li>
  <li>Đi vòng quanh hồ sen theo thứ tự Gian 1 → Gian 9. Gian sau sáng đèn khi con đã ghé gian trước.</li>
- <li>Mỗi thử thách có 6 câu, mỗi câu 45 giây. Đúng từ 4 câu trở lên là đạt huy hiệu (6/6 được huy hiệu vàng).</li>
+ <li>Mỗi thử thách có 6 câu; câu thường 45 giây, câu sắp xếp và ghép đôi 90 giây. Đúng từ 4 câu trở lên là đạt huy hiệu (6/6 được huy hiệu vàng).</li>
  <li>Đủ 9 huy hiệu, cây cầu đá ra đình làng sẽ hiện ra. Hãy đến đình dự Lễ Trưởng thành.</li></ul>
  <div class="acts"><button class="pri" data-x="close">Đã hiểu</button></div>`)}
 function openPanel(h){$('pbody').innerHTML=h;$('panel').style.display='flex';const f=$('pbody').querySelector('button.pri');if(f)f.focus()}
@@ -531,58 +735,158 @@ $('pbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(x==='start')startQuiz(+b.dataset.i);
  if(x==='next')nextQ();
  if(x==='retry')startQuiz(quiz.i);
- if(x==='opt'&&quiz&&!quiz.answered)answer(+b.dataset.k);
+ if(x==='opt')pickOpt(+b.dataset.k);
+ if(x==='ord')ordTap(+b.dataset.k);
+ if(x==='ordclr'&&quiz&&!quiz.answered){quiz.seq=[];drawOrd()}
+ if(x==='chk')checkSpecial();
  if(x==='cert')showCert(+b.dataset.i);
+ if(x==='mg')startMG();
+ if(x==='say')speak(b.dataset.t||'',true);
+ if(x==='bin')sortTrash(+b.dataset.k);
 });
 
-/* ---- Gian hàng: mở, câu hỏi ---- */
+/* ---- Giọng đọc tiếng Việt ---- */
+let ttsOn=false,viVoice=null,warned=false;const hasTTS='speechSynthesis' in window;
+function pickVoice(){try{viVoice=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang))||null}catch(e){}}
+if(hasTTS){try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}else $('bTts').style.display='none';
+function speak(t,force){if(!hasTTS||!t||!(ttsOn||force))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';if(viVoice)u.voice=viVoice;u.rate=.95;speechSynthesis.speak(u);if(!viVoice&&!warned){warned=true;toast('Máy này chưa cài giọng đọc tiếng Việt nên giọng có thể không chuẩn.')}}catch(e){}}
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+$('bTts').onclick=()=>{ttsOn=!ttsOn;$('bTts').textContent='Giọng đọc: '+(ttsOn?'bật':'tắt');ttsOn?speak('Đã bật giọng đọc.'):hush()};
+
+/* ---- Chế độ trình chiếu lớp học ---- */
+let present=false;
+$('bPres').onclick=()=>{present=!present;document.body.classList.toggle('present',present);$('bPres').textContent='Trình chiếu: '+(present?'bật':'tắt');
+ toast(present?'Trình chiếu: chữ to, không tính giờ. Cả lớp cùng chọn, thầy cô bấm đáp án đa số.':'Đã tắt chế độ trình chiếu.')};
+
+/* ---- Gian hàng ---- */
 function openBooth(i){
  const b=B[i];S.visited[i]=true;save();refreshHUD();
  const t=tier(i);
  openPanel(`<div class="ph"><span class="seal">${i+1}</span><div><h3>${b.t}</h3><small>${b.zone} · Chủ đề ${i+1}: ${b.topic}</small></div></div>
  <div class="speech"><div><b>${b.npc}:</b> "${b.hi}"</div></div>
  <b>Yêu cầu cần đạt</b><ul class="req">${b.req.map(r=>`<li>${r}</li>`).join('')}</ul>
+ <p class="hint">Thử thách gồm 6 câu rút ngẫu nhiên: 4 câu trắc nghiệm, 1 câu sắp xếp hoặc ghép đôi, 1 tình huống. Đúng từ 4 câu là đạt huy hiệu.</p>
  ${t?`<p>Con đã có huy hiệu <b>${b.badge}</b> (cao nhất ${S.best[i]}/6). Có thể chơi lại để đạt 6/6.</p>`:''}
- <div class="acts"><button data-x="close">Để sau</button>${t?`<button data-x="cert" data-i="${i}">Xem giấy chứng nhận</button>`:''}<button class="pri" data-x="start" data-i="${i}">Bắt đầu thử thách</button></div>`);
+ ${i===5?`<p><b>Mini-game:</b> nhặt 8 món rác quanh ruộng bậc thang và bỏ đúng thùng. ${S.bonus[5]>=6?'Con đã có dấu ấn Người giữ ruộng.':''}</p>`:''}
+ <div class="acts"><button data-x="close">Để sau</button>${t?`<button data-x="cert" data-i="${i}">Giấy chứng nhận</button>`:''}${i===5?'<button data-x="mg">Mini-game nhặt rác</button>':''}<button class="pri" data-x="start" data-i="${i}">Bắt đầu thử thách</button></div>`);
+ speak(b.npc+' nói: '+b.hi);
 }
-let quiz=null,timer=0,tLeft=45;
+let quiz=null,timer=0;
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const LBL={mcq:'Trắc nghiệm',order:'Sắp xếp thứ tự',match:'Ghép đôi',case:'Xử lí tình huống'};
+function mkMCQ(q){const o=shuf([0,1,2,3]);return{k:'mcq',q:q[0],opts:o.map(k=>q[1+k]),ok:o.indexOf(0),e:q[5]}}
 function startQuiz(i){
- const qs=shuf(B[i].q.slice()).slice(0,6).map(q=>{const o=shuf([0,1,2,3]);return{q:q[0],opts:o.map(k=>q[1+k]),ok:o.indexOf(0),e:q[5]}});
- quiz={i,qs,n:0,res:[],answered:false,finished:false};S.tries[i]++;save();showQ();
+ const b=B[i],X=EX[i];
+ const mc=shuf(b.q.slice()).slice(0,4).map(mkMCQ);
+ const sp=Math.random()<.5?{k:'order',q:X.o.q,items:X.o.items,e:X.o.e,ord:shuf(X.o.items.map((_,k)=>k))}:{k:'match',q:X.m.q,pairs:X.m.pairs,e:X.m.e,rights:shuf(X.m.pairs.map(p=>p[1]))};
+ const cs=X.c[Math.floor(Math.random()*X.c.length)],co=shuf([0,1,2]);
+ const ca={k:'case',q:cs.q,opts:co.map(k=>cs.opts[k][0]),rep:co.map(k=>cs.opts[k][1]),ok:co.indexOf(0),e:cs.e};
+ quiz={i,qs:shuf([...mc,sp,ca]),n:0,res:[],answered:false,finished:false,seq:[]};S.tries[i]++;save();showQ();
+}
+function sayText(q){
+ if(q.k==='mcq')return q.q+' '+q.opts.map((o,k)=>'ABCD'[k]+'. '+o).join('. ');
+ if(q.k==='case')return 'Tình huống: '+q.q+' Con sẽ làm gì? '+q.opts.map((o,k)=>'ABC'[k]+'. '+o).join('. ');
+ if(q.k==='order')return q.q+'. Các thẻ gồm: '+q.ord.map(k=>q.items[k]).join('. ');
+ return q.q+'. '+q.pairs.map(p=>p[0]).join('. ');
 }
 function showQ(){
- const z=quiz,q=z.qs[z.n];z.answered=false;
- openPanel(`<div class="qmeta"><span>${B[z.i].t} · Câu ${z.n+1}/6</span><span class="dots">${z.qs.map((_,k)=>`<i class="${k<z.n?(z.res[k]?'ok':'no'):k===z.n?'cur':''}"></i>`).join('')}</span></div>
- <div class="tbar"><i id="tb"></i></div><p class="q">${q.q}</p>
- <div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-x="opt" data-k="${k}"><b>${'ABCD'[k]}</b><span>${o}</span></button>`).join('')}</div><div id="fbx"></div>`);
- $('pbody').querySelector('.opt').focus();
- tLeft=45;stopTimer();const t0=performance.now();
- timer=setInterval(()=>{tLeft=45-(performance.now()-t0)/1000;const tb=$('tb');if(tb)tb.style.width=Math.max(0,tLeft/45*100)+'%';if(tLeft<=0){stopTimer();answer(-1)}},200);
+ const z=quiz,q=z.qs[z.n];z.answered=false;z.seq=[];
+ let body='';
+ if(q.k==='mcq'||q.k==='case')body=(q.k==='case'?`<div class="case">${q.q}</div><p class="q">Con sẽ làm gì?</p>`:`<p class="q">${q.q}</p>`)+`<div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-x="opt" data-k="${k}"><b>${'ABCD'[k]}</b><span>${o}</span></button>`).join('')}</div>`;
+ if(q.k==='order')body=`<p class="q">${q.q}</p><p class="hint">Chạm lần lượt các thẻ theo đúng thứ tự từ đầu đến cuối.</p><div class="ordp" id="ordp"></div><div class="ords" id="ords"></div><div class="acts"><button data-x="ordclr">Làm lại</button><button class="pri" data-x="chk" id="bChk" disabled>Kiểm tra</button></div>`;
+ if(q.k==='match')body=`<p class="q">${q.q}</p><div class="mt">${q.pairs.map((p,k)=>`<label class="mrow"><span>${p[0]}</span><select data-k="${k}"><option value="">Chọn…</option>${q.rights.map(r=>`<option>${r}</option>`).join('')}</select></label>`).join('')}</div><div class="acts"><button class="pri" data-x="chk">Kiểm tra</button></div>`;
+ openPanel(`<div class="qmeta"><span>${B[z.i].t} · Câu ${z.n+1}/6 · ${LBL[q.k]}</span>${hasTTS?'<button class="say" data-x="say">Đọc to</button>':''}</div>${progSVG(z.i,z.res,z.n)}<div class="tbar"><i id="tb"></i></div>${body}<div id="fbx"></div>`);
+ const sb=$('pbody').querySelector('.say');if(sb)sb.dataset.t=sayText(q);
+ if(q.k==='order')drawOrd();
+ const f=$('pbody').querySelector('.opt,.ordc,select');if(f)f.focus();
+ speak(sayText(q));
+ stopTimer();if(present)return;
+ const T=(q.k==='order'||q.k==='match')?90:45,t0=performance.now();
+ timer=setInterval(()=>{const left=T-(performance.now()-t0)/1000,tb=$('tb');if(tb)tb.style.width=Math.max(0,left/T*100)+'%';if(left<=0){stopTimer();timeUp()}},200);
 }
 function stopTimer(){clearInterval(timer);timer=0}
-function answer(k){
- const z=quiz,q=z.qs[z.n];if(z.answered)return;z.answered=true;stopTimer();
- const ok=k===q.ok;z.res.push(ok);ok?chime():thud();
- const bs=[...$('pbody').querySelectorAll('.opt')];bs.forEach((b,j)=>{b.disabled=true;if(j===q.ok)b.classList.add('ok');else if(j===k)b.classList.add('no')});
- $('fbx').innerHTML=`<div class="fb ${ok?'':'bad'}"><b>${ok?'Chính xác!':k<0?'Hết giờ rồi.':'Chưa đúng.'}</b> ${ok?'':'Đáp án đúng: '+'ABCD'[q.ok]+'. '}${q.e}</div><div class="acts"><button class="pri" data-x="next">${z.n<5?'Câu tiếp':'Xem kết quả'}</button></div>`;
+function drawOrd(){
+ const z=quiz,q=z.qs[z.n];
+ $('ordp').innerHTML=q.ord.map(k=>`<button class="ordc" data-x="ord" data-k="${k}" ${z.seq.includes(k)||z.answered?'disabled':''}>${q.items[k]}</button>`).join('');
+ $('ords').innerHTML=z.seq.length?z.seq.map((k,j)=>`<div class="ordi"><b>${j+1}</b>${q.items[k]}</div>`).join(''):'<div class="hint">Thứ tự con chọn sẽ hiện ở đây.</div>';
+ const c=$('bChk');if(c)c.disabled=z.answered||z.seq.length!==q.items.length;
+}
+function ordTap(k){const z=quiz;if(!z||z.answered||z.seq.includes(k))return;z.seq.push(k);tone(600+z.seq.length*90,.25,'sine',.05);drawOrd()}
+function checkSpecial(){
+ const z=quiz;if(!z||z.answered)return;const q=z.qs[z.n];
+ if(q.k==='order'){const ok=z.seq.every((k,j)=>k===j);finishItem(ok,(ok?'':'Thứ tự đúng: '+q.items.map((t,j)=>(j+1)+'. '+t).join(' → ')+'. ')+q.e);
+  $('pbody').querySelectorAll('.ordi').forEach((d,j)=>d.classList.add(z.seq[j]===j?'ok':'no'))}
+ if(q.k==='match'){const ss=[...$('pbody').querySelectorAll('select')];if(ss.some(s=>!s.value)){toast('Hãy ghép đủ tất cả các dòng.');return}
+  let n=0;ss.forEach((s,k)=>{const g=s.value===q.pairs[k][1];if(g)n++;s.classList.add(g?'ok':'no');s.disabled=true});
+  finishItem(n===ss.length,n+'/'+ss.length+' cặp đúng. '+(n<ss.length?'Đáp án: '+q.pairs.map(p=>p[0]+' → '+p[1]).join('; ')+'. ':'')+q.e)}
+}
+function pickOpt(k){
+ const z=quiz;if(!z||z.answered)return;const q=z.qs[z.n];if(q.k!=='mcq'&&q.k!=='case')return;if(k>=q.opts.length)return;
+ const ok=k===q.ok;[...$('pbody').querySelectorAll('.opt')].forEach((b,j)=>{b.disabled=true;if(j===q.ok)b.classList.add('ok');else if(j===k)b.classList.add('no')});
+ const msg=q.k==='case'?`<i>${q.rep[k]}</i><br>`+(ok?'':'Cách phù hợp nhất: '+'ABC'[q.ok]+'. ')+q.e:(ok?'':'Đáp án đúng: '+'ABCD'[q.ok]+'. ')+q.e;
+ finishItem(ok,msg);
+}
+function ansText(q){return q.k==='order'?q.items.join(' → '):q.k==='match'?q.pairs.map(p=>p[0]+' → '+p[1]).join('; '):q.opts[q.ok]}
+function timeUp(){const z=quiz;if(!z||z.answered)return;const q=z.qs[z.n];
+ $('pbody').querySelectorAll('.opt,.ordc,select').forEach(b=>b.disabled=true);
+ finishItem(false,'Đáp án: '+ansText(q)+'. '+q.e,true)}
+function finishItem(ok,msg,late){
+ const z=quiz;z.answered=true;stopTimer();z.res.push(ok);ok?chime():thud();
+ $('pbody').querySelectorAll('.ordc').forEach(b=>b.disabled=true);const c=$('bChk');if(c)c.disabled=true;
+ const pg=$('pbody').querySelector('.prog');if(pg)pg.outerHTML=progSVG(z.i,z.res,-1);
+ $('fbx').innerHTML=`<div class="fb ${ok?'':'bad'}"><b>${ok?'Chính xác!':late?'Hết giờ rồi.':'Chưa đúng.'}</b> ${msg}</div><div class="acts"><button class="pri" data-x="next">${z.n<5?'Câu tiếp':'Xem kết quả'}</button></div>`;
  $('fbx').querySelector('button').focus();
 }
-function nextQ(){const z=quiz;if(z.n<5){z.n++;showQ()}else finishQuiz()}
+function nextQ(){const z=quiz;hush();if(z.n<5){z.n++;showQ()}else finishQuiz()}
 function finishQuiz(){
  const z=quiz,i=z.i,sc=z.res.filter(Boolean).length,pass=sc>=4;z.finished=true;
  const had=tier(i);if(sc>S.best[i]){S.best[i]=sc;if(pass)S.date[i]=today()}save();refreshHUD();
- const t=sc>=6?'g':pass?'s':'';
+ const t=sc>=6?'g':pass?'s':'',b=B[i];
  if(pass)fanfare();
- const b=B[i];
- openPanel(`<div class="res">${pass?badgeSVG(i,t):badgeSVG(i,'')}
+ const line=pass?`${b.npc}: "Đây là huy hiệu ${b.badge}${t==='g'?' viền vàng':''} của con. ${i<8?'Gian '+(i+2)+' đã sáng đèn, con đi tiếp nhé!':'Con đã đi hết chín gian rồi!'}"`:`${b.npc}: "Cần đúng từ 4 câu trở lên. Xem lại các đáp án rồi thử lần nữa nhé, bộ câu hỏi sẽ khác."`;
+ openPanel(`<div class="res">${badgeSVG(i,pass?t:'')}
  <div class="big">${pass?(t==='g'?'Xuất sắc!':'Hoàn thành!'):'Chưa đạt'}</div>
- <p>Con trả lời đúng <b>${sc}/6</b> câu (${Math.round(sc/6*100)}%).</p>
- <p>${pass?`${b.npc}: "Đây là huy hiệu <b>${b.badge}</b>${t==='g'?' viền vàng':''} của con. ${i<8?'Gian '+(i+2)+' đã sáng đèn, con đi tiếp nhé!':'Con đã đi hết chín gian rồi!'}"`:`${b.npc}: "Cần đúng từ 4 câu trở lên. Xem lại giải thích rồi thử lần nữa nhé, bộ câu hỏi sẽ khác."`}</p>
- ${!pass||sc<6?`<ul class="req" style="text-align:left">${z.qs.map((q,k)=>z.res[k]?'':`<li>${q.q}: <b>${q.opts[q.ok]}</b></li>`).join('')}</ul>`:''}
+ ${progSVG(i,z.res,-1)}
+ <p>Con trả lời đúng <b>${sc}/6</b> câu (${Math.round(sc/6*100)}%).</p><p>${line}</p>
+ ${sc<6?`<ul class="req" style="text-align:left">${z.qs.map((q,k)=>z.res[k]?'':`<li>${q.k==='case'?'Tình huống: ':''}${q.q}<br><b>${ansText(q)}</b></li>`).join('')}</ul>`:''}
  </div><div class="acts"><button data-x="retry">Chơi lại</button>${pass?`<button data-x="cert" data-i="${i}">Giấy chứng nhận</button>`:''}<button class="pri" data-x="close">Về làng</button></div>`);
+ speak(line);
  if(pass&&!had)toast('Nhận huy hiệu '+b.badge+'! ('+badges()+'/9)');
  if(badges()===9&&!had)setTimeout(()=>toast('Cây cầu đá ra đình làng đã hiện ra giữa hồ sen!'),3400);
+}
+
+/* ---- Hình minh họa tiến độ theo từng gian ---- */
+function progSVG(i,res,n){
+ const okN=res.filter(Boolean).length,c=hex(B[i].col),F={ok:c,no:'#8b8378',cur:'#fff3e0',todo:'#e8dcc2'};
+ const st=k=>k<res.length?(res[k]?'ok':'no'):k===n?'cur':'todo';
+ const S2='stroke="#2b1d12" stroke-width="2"';let g='',cap='';
+ if(i===2){// đèn lồng: mỗi câu đúng gắn một nan tre
+  const lit=okN>=4;g+=`<rect x="172" y="4" width="16" height="7" fill="#6b2a1a"/><rect x="172" y="59" width="16" height="7" fill="#6b2a1a"/><ellipse cx="180" cy="35" rx="34" ry="25" fill="${lit?'#ffd26a':'#f6ecd6'}" ${S2}/>`;
+  for(let k=0;k<6;k++){const dx=-25+k*10;g+=`<path d="M180 11 Q${180+dx*1.6} 35 180 59" fill="none" stroke="${st(k)==='ok'?c:st(k)==='no'?'#8b8378':'#d8ccb3'}" stroke-width="${st(k)==='ok'?4:2}"/>`}
+  cap=lit?'Đèn đã sáng!':'Gắn đủ 4 nan để thắp đèn';
+ }else if(i===6){// xuồng qua 6 trạm
+  g+='<path d="M8 50 Q90 34 180 50 T352 46" stroke="#4fa3b8" stroke-width="16" fill="none" stroke-linecap="round"/>';
+  for(let k=0;k<6;k++){const x=50+k*52;g+=`<rect x="${x-2}" y="14" width="4" height="24" fill="#6b4a2b"/><circle cx="${x}" cy="14" r="7" fill="${F[st(k)]}" ${S2}/>`}
+  const bx=24+Math.min(res.length,6)*52;g+=`<g transform="translate(${bx},38)"><path d="M-20 6 h40 l-7 9 h-26z" fill="#6b4a2b" ${S2}/><circle cx="2" cy="-2" r="5" fill="#f0c9a0"/><path d="M-5 -6 h14 l-7 -7z" fill="#e8d39a"/><path d="M10 0 l10 14" stroke="#5e4630" stroke-width="2"/></g>`;
+  cap='Xuồng qua trạm '+Math.min(res.length,6)+'/6';
+ }else if(i===7){// bình gốm: mỗi câu đúng phủ một lớp men
+  g+=`<path d="M166 6 h28 v6 q26 14 22 34 q-4 18 -36 20 q-32 -2 -36 -20 q-4 -20 22 -34z" fill="#e9e1d0" ${S2}/>`;
+  for(let k=0;k<6;k++){const y=56-k*8;g+=`<rect x="${150+Math.abs(2.5-k)*3}" y="${y}" width="${60-Math.abs(2.5-k)*6}" height="6" rx="3" fill="${st(k)==='ok'?c:st(k)==='no'?'#b9ab90':'transparent'}"/>`}
+  cap=okN+' lớp men';
+ }else if(i===8){// hải đăng: mỗi câu đúng thắp một tầng
+  for(let k=0;k<6;k++){const y=58-k*9,w=34-k*3;g+=`<rect x="${180-w/2}" y="${y}" width="${w}" height="9" fill="${st(k)==='ok'?'#ffd26a':st(k)==='no'?'#8b8378':'#f4f1ea'}" ${S2}/>`}
+  g+=`<path d="M168 13 L192 13 L180 2z" fill="#b3261e" ${S2}/>${okN>=4?'<path d="M186 9 L330 0 L330 22z M174 9 L30 0 L30 22z" fill="rgba(255,210,106,.55)"/>':''}`;
+  cap=okN>=4?'Hải đăng đã sáng':'Thắp 4 tầng để hải đăng sáng';
+ }else{
+  for(let k=0;k<6;k++){const x=40+k*56,f=F[st(k)];
+   if(i===0)g+=[0,72,144,216,288].map(a=>`<circle cx="${x+Math.cos(a*Math.PI/180)*9}" cy="${34+Math.sin(a*Math.PI/180)*9}" r="7" fill="${f}" ${S2}/>`).join('')+`<circle cx="${x}" cy="34" r="4" fill="#e3a72f"/>`;
+   if(i===1||i===5)g+=`<rect x="${x-24}" y="${52-k*7}" width="48" height="12" rx="5" fill="${f}" ${S2}/>`;
+   if(i===3)g+=`<ellipse cx="${x}" cy="46" rx="22" ry="7" fill="#c79c5a" ${S2}/><path d="M${x-13} 44 a13 13 0 0 1 26 0z" fill="${f}" ${S2}/>`;
+   if(i===4)g+=`<path d="M${x-18} 30 h36 q0 22 -18 22 q-18 0 -18 -22z" fill="${f}" ${S2}/><path d="M${x-18} 30 l18 -18 l18 18" fill="none" stroke="#6b4a2b" stroke-width="2"/>`;
+  }
+  cap=['Hoa phượng nở','Bậc chè','','Món trên mâm','Gánh hàng','Bậc ruộng chín'][i]+': '+okN+'/6';
+ }
+ return `<div class="prog"><svg viewBox="0 0 360 70" role="img" aria-label="Tiến độ: đúng ${okN} trên ${res.length} câu">${g}</svg><small>${cap}</small></div>`;
 }
 
 /* ---- Sổ huy hiệu, giấy chứng nhận ---- */
@@ -590,13 +894,14 @@ function toggleBook(){
  if($('book').style.display==='flex'){$('book').style.display='none';return}
  $('bbody').innerHTML=`<div class="ph"><span class="seal">Sổ</span><div><h2>Sổ huy hiệu</h2><small></small></div></div>
  <div class="grid9">${B.map((b,i)=>`<div class="bc">${badgeSVG(i,tier(i))}<b>${b.badge}</b><span>Gian ${i+1} · ${tier(i)?'Đạt '+S.best[i]+'/6 · '+S.date[i]:'Chưa đạt'}<br>Số lần thử: ${S.tries[i]}</span></div>`).join('')}</div>
+ <p><b>Dấu ấn Người giữ ruộng</b> (mini-game Gian 6): ${S.bonus[5]>=6?'đã đạt, đúng '+S.bonus[5]+'/8 món':S.bonus[5]?'chưa đạt (cao nhất '+S.bonus[5]+'/8)':'chưa chơi'}</p>
  ${S.msg?`<p><b>Lời nhắn cho mình 5 năm sau:</b> <span id="msgv"></span></p>`:''}
  <div class="acts"><button id="bReset">Chơi lại từ đầu</button><button class="pri" id="bBookX">Đóng</button></div>`;
  $('bbody').querySelector('small').textContent=S.name+' · '+(S.cls||'')+' · '+badges()+'/9 huy hiệu';
  if(S.msg)$('msgv').textContent=S.msg;
  $('book').style.display='flex';$('bBookX').focus();
  $('bBookX').onclick=()=>$('book').style.display='none';
- $('bReset').onclick=e=>{if(e.target.dataset.sure){S.visited=Array(9).fill(false);S.best=Array(9).fill(0);S.tries=Array(9).fill(0);S.date=Array(9).fill('');S.msg='';S.done=false;save();refreshHUD();$('book').style.display='none';pos.set(0,0,44);toast('Đã xóa tiến độ. Bắt đầu lại từ cổng làng.')}else{e.target.dataset.sure=1;e.target.textContent='Bấm lần nữa để xóa hết'}};
+ $('bReset').onclick=e=>{if(e.target.dataset.sure){endMG();S=Object.assign(blank(),{char:S.char,name:S.name,cls:S.cls});hoadang.forEach(h=>h.visible=false);ceremonyShown=false;save();refreshHUD();$('book').style.display='none';pos.set(0,0,44);toast('Đã xóa tiến độ. Bắt đầu lại từ cổng làng.')}else{e.target.dataset.sure=1;e.target.textContent='Bấm lần nữa để xóa hết'}};
 }
 function showCert(i){
  const b=B[i];quiz=null;
@@ -651,6 +956,8 @@ function frame(now){
   const r=Math.hypot(pos.x,pos.z);pos.y=(bridge.visible&&r<13.6)?.9+Math.sin(Math.max(0,Math.min(1,(r-5.4)/8))*Math.PI)*.6:0;
   if(r<6.2&&bridge.visible&&!ceremonyShown)ceremony();
  }
+ if(player){mgTick(t);
+ }
  if(player){
   player.position.copy(pos);let d=face-player.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));player.rotation.y+=d*Math.min(1,dt*12);
   const P=player.userData.P,sw=Math.sin(walkT)*.6*Math.min(1,Math.abs(walkT)>0?1:0);P.ll.rotation.x=sw;P.lr.rotation.x=-sw;P.al.rotation.x=-sw;P.ar.rotation.x=sw;
@@ -693,6 +1000,7 @@ function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspe
 addEventListener('resize',resize);resize();
 
 function startGame(){
+ endMG();
  const c=CHARS.find(x=>x.id===S.char)||CHARS[0];
  if(player)scene.remove(player);
  player=person({shirt:c.shirt,pants:c.pants,hat:c.hat,dress:c.dress,hair:c.hair,skin:c.skin,scarf:c.id==='minh'?0xdd3333:0,pack:c.id==='an'});
@@ -703,7 +1011,9 @@ function startGame(){
  toast(badges()?'Chào mừng '+S.name+' trở lại! Con đang có '+badges()+'/9 huy hiệu.':'Đi thẳng qua cổng làng, rẽ theo con đường quanh hồ sen để tìm Gian 1.');
 }
 requestAnimationFrame(frame);
-$('bStart').disabled=false;$('bStart').textContent=S.char?'Tiếp tục hành trình':'Bắt đầu';$('loadTxt').textContent=S.char?'Tiến độ của con đã được lưu trên trình duyệt này.':'Mẹo: chơi bằng máy tính hoặc điện thoại đều được.';
+$('bSwitch').onclick=()=>{if(uiOpen())return;endMG();hush();$('hud').style.display='none';$('mini').style.display='none';joy.style.display='none';$('prompt').style.display='none';
+ if(player)scene.remove(player);player=null;near=-2;pickId=S.char||'an';$('inName').value='';$('inCls').value='';$('pick').style.display='flex';drawChars();drawSaved();$('inName').focus()};
+$('bStart').disabled=false;$('bStart').textContent='Bắt đầu';$('loadTxt').textContent=players.length?'Có '+players.length+' người chơi đã lưu tiến độ trên máy này.':'Mẹo: chơi bằng máy tính hoặc điện thoại đều được.';
 }
 </script>
 <script>if(!window.THREE){const l=document.getElementById('loadTxt');if(l)l.textContent='Không tải được thư viện 3D. Hãy kiểm tra mạng và tải lại trang.'}</script>
