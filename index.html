@@ -1,331 +1,711 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>E-TECH PRO | Modern Learning System</title>
-    
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-8PH15MNTJ6"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-8PH15MNTJ6'); 
-    </script>
-
-    <!-- Google Fonts & FontAwesome Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    
-    <!-- KaTeX Thư viện hiển thị công thức Toán/Lý siêu tốc -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex/contrib/auto-render.min.js" onload="renderMathInBody(document.body);"></script>
-
-    <!-- NẠP DỮ LIỆU TỪ CÁC FILE BÊN NGOÀI -->
-    <script src="data10.js"></script>
-    <script src="data11.js"></script>
-    <script src="data12.js"></script>
-
-    <style>
-        :root {
-            --primary: #4f46e5;
-            --primary-hover: #4338ca;
-            --bg-site: #f8fafc;
-            --text-main: #1e293b;
-            --text-sub: #64748b;
-            --sidebar-w: 280px;
-            --radius: 12px;
-        }
-
-        * { box-sizing: border-box; transition: all 0.2s ease; }
-        body { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-site); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
-
-        /* THANH SIDEBAR ĐIỀU HƯỚNG */
-        #sidebar { width: var(--sidebar-w); background: white; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; padding: 20px; z-index: 100; }
-        .logo { font-weight: 800; font-size: 1.4rem; color: var(--primary); letter-spacing: -1px; margin-bottom: 30px; display: flex; align-items: center; gap: 10px; }
-        .user-info { background: #f1f5f9; padding: 12px; border-radius: var(--radius); margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
-        #menu-list { flex: 1; overflow-y: auto; }
-        .menu-item { padding: 12px 15px; margin-bottom: 8px; border-radius: 10px; cursor: pointer; color: var(--text-sub); font-weight: 500; font-size: 0.95rem; line-height: 1.4; }
-        .menu-item:hover { background: #f1f5f9; color: var(--primary); }
-        .menu-item.active { background: #eef2ff; color: var(--primary); border-left: 3px solid var(--primary); font-weight: 700; }
-
-        /* KHÔNG GIAN BÀI GIẢNG CHÍNH */
-        #main-view { flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; scroll-behavior: smooth; padding: 40px 20px; }
-        .content-card { background: white; width: 100%; max-width: 850px; padding: 60px; border-radius: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-        
-        /* CÁC THÀNH PHẦN NỘI DUNG */
-        .article-body p { font-size: 1.15rem; line-height: 1.75; color: #334155; margin: 16px 0; }
-        .article-body ul, .article-body ol { font-size: 1.15rem; line-height: 1.75; color: #334155; padding-left: 24px; margin: 20px 0; }
-        .article-body li { margin-bottom: 8px; }
-        
-        .box-definition, .box-warning, .box-summary { padding: 25px; border-radius: var(--radius); margin: 30px 0; font-size: 1.15rem; line-height: 1.7; }
-        .box-definition { background: #eef2ff; color: #3730a3; border-left: 5px solid var(--primary); }
-        .box-warning { background: #fff7ed; color: #9a3412; border-left: 5px solid #f97316; }
-        .box-summary { background: #f0fdf4; color: #166534; border: 1px dashed #22c55e; }
-        
-        table { width: 100%; border-collapse: collapse; margin: 30px 0; font-size: 1.05rem; }
-        table th, table td { padding: 15px; border: 1px solid #e2e8f0; text-align: left; line-height: 1.5; }
-        table th { background: #f8fafc; color: var(--primary); font-weight: 700; }
-
-        /* THANH ĐIỀU HƯỚNG DƯỚI ĐÁY */
-        .nav-controls { display: flex; gap: 15px; margin-top: 40px; margin-bottom: 60px; width: 100%; max-width: 850px; }
-        .nav-btn { flex: 1; padding: 16px; border-radius: var(--radius); border: 1px solid #e2e8f0; background: white; cursor: pointer; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--text-sub); }
-        .nav-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: #f5f3ff; }
-        .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-
-        /* NÚT TRÌNH CHIẾU FIXED GÓC MÀN HÌNH */
-        .btn-toggle-pres { position: fixed; top: 25px; right: 25px; z-index: 1002; padding: 12px 24px; border-radius: 100px; background: white; border: 1px solid #e2e8f0; cursor: pointer; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 8px; }
-        .btn-toggle-pres.exit-mode { background: #ef4444; color: white; border: none; }
-
-        /* CẤU HÌNH CHẾ ĐỘ TRÌNH CHIẾU */
-        body.presentation-mode #sidebar, body.presentation-mode .nav-controls, body.presentation-mode #slide-tabs { display: none !important; }
-        body.presentation-mode #main-view { padding: 0; background: white; }
-        body.presentation-mode .content-card { max-width: 100%; width: 100vw; height: 100vh; border-radius: 0; padding: 80px 12%; box-shadow: none; overflow-y: auto; }
-        body.presentation-mode .article-body p, body.presentation-mode .article-body li, body.presentation-mode td, body.presentation-mode th, body.presentation-mode .box-definition, body.presentation-mode .box-warning, body.presentation-mode .box-summary { font-size: 2.2rem; line-height: 1.6; color: #000; }
-        body.presentation-mode .katex { font-size: 2.4rem !important; }
-
-        /* CỬA SỔ ĐĂNG NHẬP */
-        #login-box { position: fixed; inset: 0; background: #f8fafc; z-index: 9999; display: flex; align-items: center; justify-content: center; }
-        .login-card { background: white; padding: 50px; border-radius: 24px; width: 400px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
-        .login-card input { width: 100%; padding: 14px; margin: 10px 0; border: 1px solid #e2e8f0; border-radius: 12px; outline: none; font-size: 1rem; }
-        .login-card button { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; margin-top: 20px; font-size: 1rem; }
-        .login-card button:hover { background: var(--primary-hover); }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Làng Trải Nghiệm</title>
+<meta name="claude:search" content="Game 3D trên trình duyệt ôn tập Hoạt động trải nghiệm, hướng nghiệp 12. Người chơi chọn nhân vật, dạo quanh một ngôi làng Việt bên hồ sen, ghé chín gian hàng để trả lời câu hỏi và nhận huy hiệu. Đồ họa low-poly ấm áp với cổng làng, cây đa, phố đèn lồng, ruộng bậc thang, rừng tràm và vịnh đá.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Lobster&display=swap" rel="stylesheet">
+<style>
+/* VOICE: thư thái, ấm áp như một buổi đi lễ chùa quê, chữ rõ cho học sinh.
+   IDEA: cuộn giấy dó và con dấu son của Ông Đồ đặt trên cảnh làng 3D.
+   PICTURE: chính ngôi làng 3D, chiếm toàn màn hình.
+   COLOUR and TYPE: giấy dó #f6ecd6, son #b3261e, vàng nghệ #e3a72f, mực #2b1d12; Lobster cho tiêu đề, Be Vietnam Pro cho nội dung.
+   LAYOUT: canvas toàn màn hình, HUD nhỏ ở góc, bảng thoại cuộn giấy ở giữa dưới. */
+:root{color-scheme:light;--paper:#f6ecd6;--paper2:#efe0bf;--ink:#2b1d12;--son:#b3261e;--gold:#e3a72f;--jade:#2f7d5b;--muted:#6b5a45}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d2b4f;color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+h1,h2,h3{font-family:Lobster,"Be Vietnam Pro",serif;font-weight:400;margin:0;line-height:1.1;text-wrap:balance}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:8px 16px;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--son);color:#fff8ea;border-color:#7a1712}
+button:disabled{opacity:.5;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 
-    <!-- MÀN HÌNH ĐĂNG NHẬP -->
-    <div id="login-box">
-        <div class="login-card">
-            <div class="logo" style="justify-content:center; margin-bottom:10px;"><i class="fas fa-bolt"></i> E-TECH PRO</div>
-            <p style="color:var(--text-sub); margin-bottom:30px;">Hệ thống giáo trình Công nghệ 2026</p>
-            <input type="text" id="stu-name" placeholder="Họ và tên học sinh...">
-            <input type="password" id="access-code" placeholder="Mã truy cập lớp">
-            <button onclick="login()">Bắt đầu bài học</button>
-        </div>
-    </div>
+<style>
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.scr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20;overflow:auto}
+.scroll{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 10px 0 rgba(43,29,18,.35),0 30px 60px rgba(0,0,0,.35);padding:clamp(18px,3vw,32px);max-width:880px;width:100%;position:relative;
+ background-image:radial-gradient(circle at 20% 10%,rgba(227,167,47,.12),transparent 40%),radial-gradient(circle at 90% 90%,rgba(179,38,30,.08),transparent 45%)}
+.scroll::before,.scroll::after{content:"";position:absolute;left:-10px;right:-10px;height:14px;background:#8a5a2b;border-radius:8px;border:2px solid var(--ink)}
+.scroll::before{top:-9px}.scroll::after{bottom:-9px}
+.seal{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:10px;background:var(--son);color:#fff3e0;font-family:Lobster,serif;font-size:22px;transform:rotate(-6deg);flex:none}
+#intro{background:linear-gradient(180deg,#f3c58f 0%,#f6d7b0 45%,#9fcf8a 46%,#6fae63 100%)}
+#intro .scroll{max-width:640px;text-align:center}
+#intro h1{font-size:clamp(40px,8vw,64px);color:var(--son)}
+#intro p.sub{font-size:18px;margin:8px 0 18px;color:var(--muted)}
+.speech{display:flex;gap:14px;align-items:flex-start;text-align:left;background:var(--paper2);border-radius:14px;padding:14px;margin:12px 0 18px}
+#intro .speech p{margin:0}
+.load{font-size:14px;color:var(--muted);margin-top:10px}
+</style>
+<div id="intro" class="scr">
+ <div class="scroll">
+  <h1>Làng Trải Nghiệm</h1>
+  <p class="sub">Hành trình trưởng thành 12 · Hoạt động trải nghiệm, hướng nghiệp 12 (Kết nối tri thức)</p>
+  <div class="speech"><span class="seal">Đồ</span><p><b>Ông Đồ:</b> "Chào con! Làng Trải Nghiệm có chín gian hàng, mỗi gian giữ một bài học để trưởng thành. Vượt qua thử thách, con sẽ nhận huy hiệu. Đủ chín huy hiệu, con được dự lễ Trưởng thành ở đình làng."</p></div>
+  <button class="pri" id="bStart" disabled>Đang dựng làng…</button>
+  <div class="load" id="loadTxt">Đang tải đồ họa 3D…</div>
+ </div>
+</div>
 
-    <!-- SIDEBAR QUẢN LÝ MENU -->
-    <div id="sidebar">
-        <div class="logo"><i class="fas fa-bolt"></i> E-TECH PRO</div>
-        <div class="user-info">
-            <span><i class="fas fa-user-circle"></i> <span id="user-display">---</span></span>
-            <i class="fas fa-power-off" onclick="logout()" style="cursor:pointer; color:#ef4444" title="Đăng xuất"></i>
-        </div>
-        <select id="grade-picker" onchange="renderMenu()" style="width:100%; padding:12px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:20px; font-weight:600; cursor:pointer; background:white; font-size:0.95rem;">
-            <option value="10">Công nghệ 10</option>
-            <option value="11">Công nghệ 11</option>
-            <option value="12" selected>Công nghệ 12</option>
-        </select>
-        <div id="menu-list"></div>
-    </div>
+<style>
+#pick{background:linear-gradient(180deg,#e9c48f,#c98d52);display:none}
+#pick h2{font-size:clamp(30px,5vw,42px);color:var(--son);margin-bottom:6px}
+.chars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+@media(max-width:600px){.chars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ch{border:2px solid var(--ink);border-radius:14px;background:#fff8ea;padding:10px;text-align:center;font-weight:600;min-height:44px}
+.ch svg{width:100%;height:120px;display:block}
+.ch small{display:block;font-weight:400;font-size:13px;color:var(--muted);line-height:1.3;margin-top:4px}
+.ch[aria-pressed=true]{background:#ffe7b3;border-color:var(--son);box-shadow:0 0 0 3px var(--gold)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.row label{flex:1 1 180px;font-weight:600;font-size:14px}
+.row input{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff8ea}
+#greet{min-height:24px;font-style:italic;color:var(--jade);margin:8px 0 0}
+</style>
+<div id="pick" class="scr">
+ <div class="scroll">
+  <h2>Con là ai?</h2>
+  <div>Chọn một nhân vật. Các nhân vật chỉ khác nhau về trang phục.</div>
+  <div class="chars" id="chars"></div>
+  <p id="greet"></p>
+  <div class="row">
+   <label>Tên hiển thị<input id="inName" maxlength="16" autocomplete="off" placeholder="Ví dụ: Bảo Ngọc"></label>
+   <label>Lớp<input id="inCls" maxlength="8" autocomplete="off" placeholder="12A3"></label>
+   <button class="pri" id="bEnter">Vào làng</button>
+  </div>
+ </div>
+</div>
 
-    <!-- VÙNG HIỂN THỊ BÀI GIẢNG -->
-    <div id="main-view">
-        <button class="btn-toggle-pres" onclick="togglePresentation()"><i class="fas fa-expand"></i> TRÌNH CHIẾU</button>
-        
-        <!-- THANH ĐIỀU HƯỚNG NHANH CÁC SLIDE -->
-        <div id="slide-tabs" style="display:none; gap:10px; margin-bottom:24px; width:100%; max-width:850px; justify-content: center; flex-wrap: wrap;"></div>
-        
-        <div class="content-card" id="display"></div>
+<style>
+#hud{position:fixed;left:12px;top:12px;z-index:10;display:none;gap:8px;flex-direction:column;align-items:flex-start}
+.pill{background:rgba(246,236,214,.94);border:2px solid var(--ink);border-radius:14px;padding:8px 12px;font-weight:600}
+#who{font-size:14px}#who b{font-family:Lobster,serif;font-weight:400;font-size:20px;color:var(--son)}
+.bdgs{display:flex;gap:3px;margin-top:4px}.bdgs i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:#d8ccb3}.bdgs i.s{background:#c9ced6}.bdgs i.g{background:var(--gold)}
+.hbtn{display:flex;gap:6px;flex-wrap:wrap}.hbtn button{padding:6px 12px;font-size:14px;background:rgba(246,236,214,.94)}
+#mini{position:fixed;right:12px;top:12px;z-index:10;width:132px;height:132px;border-radius:50%;border:3px solid var(--ink);background:#6fae63;display:none}
+@media(max-width:600px){#mini{width:96px;height:96px}}
+#prompt{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:10;display:none;max-width:calc(100% - 200px);text-align:center}
+@media(max-width:600px){#prompt{bottom:150px;max-width:calc(100% - 24px)}}
+#prompt button{box-shadow:0 6px 0 rgba(43,29,18,.4)}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:30;display:none;max-width:min(560px,calc(100% - 300px))}
+@media(max-width:600px){#toast{top:auto;bottom:210px;max-width:calc(100% - 24px)}}
+#joy{position:fixed;left:18px;bottom:18px;width:120px;height:120px;border-radius:50%;background:rgba(246,236,214,.35);border:2px solid rgba(43,29,18,.5);z-index:10;display:none;touch-action:none}
+#joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(246,236,214,.9);border:2px solid var(--ink)}
+</style>
+<div id="hud">
+ <div class="pill" id="who"></div>
+ <div class="hbtn"><button id="bBook">Sổ huy hiệu (B)</button><button id="bHelp">Hướng dẫn</button><button id="bSnd">Nhạc: bật</button></div>
+</div>
+<canvas id="mini" width="264" height="264" aria-label="Bản đồ nhỏ"></canvas>
+<div id="prompt"><button class="pri" id="bAct"></button></div>
+<div id="toast" class="pill"></div>
+<div id="joy"><i></i></div>
 
-        <!-- NÚT DI CHUYỂN DƯỚI ĐÁY -->
-        <div class="nav-controls" id="nav-ui" style="display:none;">
-            <button class="nav-btn" id="prev-btn" onclick="changeLesson(-1)"><i class="fas fa-arrow-left"></i> Bài trước / Slide trước</button>
-            <button class="nav-btn" id="next-btn" onclick="changeLesson(1)">Slide kế tiếp / Bài sau <i class="fas fa-arrow-right"></i></button>
-        </div>
-    </div>
+<style>
+#panel{display:none;align-items:flex-end;background:rgba(20,15,10,.35)}
+#panel .scroll{max-width:760px;margin-bottom:12px;max-height:calc(100vh - 40px);overflow:auto}
+.ph{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.ph h3{font-size:clamp(24px,4vw,32px);color:var(--son)}
+.ph small{display:block;color:var(--muted);font-size:14px}
+.req{margin:6px 0 14px;padding-left:20px}.req li{margin:3px 0}
+.qmeta{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);font-weight:600}
+.dots{display:flex;gap:5px}.dots i{width:12px;height:12px;border-radius:50%;background:#d8ccb3;border:2px solid var(--ink)}.dots i.ok{background:var(--jade)}.dots i.no{background:var(--son)}.dots i.cur{background:var(--gold)}
+.tbar{height:8px;border-radius:6px;background:#e0d1b0;margin:8px 0 12px;overflow:hidden;border:1px solid var(--ink)}.tbar i{display:block;height:100%;background:var(--gold);width:100%}
+.q{font-size:18px;font-weight:600;margin:0 0 12px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;display:flex;gap:10px;align-items:flex-start;background:#fff8ea;font-weight:400;border-width:2px}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--paper2);border:2px solid var(--ink);font-size:14px}
+.opt.ok{background:#d7f0e1;border-color:var(--jade)}.opt.no{background:#f8d7d3;border-color:var(--son)}
+.fb{margin-top:12px;padding:12px;border-radius:12px;background:var(--paper2)}
+.fb b{color:var(--jade)}.fb.bad b{color:var(--son)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+.res{text-align:center}.res svg{width:150px;height:150px}
+.res .big{font-family:Lobster,serif;font-size:clamp(30px,5vw,44px);color:var(--son);margin:4px 0}
+</style>
+<div id="panel" class="scr"><div class="scroll" id="pbody"></div></div>
 
-    <!-- TOÀN BỘ LOGIC ĐIỀU HƯỚNG & BIÊN DỊCH -->
-    <script>
-        let currentIndex = 0;   
-        let currentSlide = 1;   
-        let currentGrade = "12";
-        const MASTER_CODE = "CN2026";
+<style>
+#book{display:none;background:rgba(20,15,10,.55)}
+#book .scroll{max-height:calc(100vh - 40px);overflow:auto}
+#book h2{font-size:36px;color:var(--son)}
+.grid9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+@media(max-width:600px){.grid9{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bc{background:#fff8ea;border:2px solid var(--ink);border-radius:14px;padding:10px;text-align:center;font-size:14px}
+.bc svg{width:84px;height:84px}.bc b{display:block;font-size:15px}.bc span{color:var(--muted)}
+.cert{border:6px double var(--son);border-radius:12px;padding:22px;text-align:center;background:#fffaf0;margin-top:12px}
+.cert h3{font-size:34px;color:var(--son)}.cert .nm{font-family:Lobster,serif;font-size:30px;margin:6px 0}
+</style>
+<div id="book" class="scr"><div class="scroll" id="bbody"></div></div>
 
-        // 1. CƠ CHẾ XÁC THỰC NGƯỜI DÙNG
-        function login() {
-            const name = document.getElementById('stu-name').value;
-            const code = document.getElementById('access-code').value;
-            if(name.trim() && code === MASTER_CODE) {
-                localStorage.setItem('student_name', name);
-                localStorage.setItem('is_auth', 'true');
-                initApp();
-                gtag('event', 'login', {'student_name': name});
-            } else { alert("Mã truy cập lớp hoặc tên không chính xác!"); }
-        }
+<style>
+#endscr{display:none;background:rgba(10,14,34,.55)}
+#endscr textarea{width:100%;min-height:100px;font:inherit;font-size:16px;padding:10px;border:2px solid var(--ink);border-radius:10px;background:#fff8ea;margin-top:6px}
+</style>
+<div id="endscr" class="scr"><div class="scroll" id="ebody"></div></div>
 
-        function logout() { if(confirm("Xác nhận hành động đăng xuất hệ thống?")) { localStorage.clear(); location.reload(); } }
+<canvas id="cv"></canvas>
 
-        function initApp() {
-            document.getElementById('login-box').style.display = 'none';
-            document.getElementById('user-display').innerText = localStorage.getItem('student_name');
-            renderMenu();
-        }
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ================= DỮ LIỆU ================= */
+const CHARS=[
+ {id:'an',name:'An',d:'Áo sơ mi trắng, ba lô, nón lá',shirt:0xf4f1ea,pants:0x2f4b7c,hat:'non',hair:0x1b130d,skin:0xf0c9a0,hi:'"Đi thôi, đường dài mới biết ngựa hay!"'},
+ {id:'mai',name:'Mai',d:'Áo dài trắng nữ sinh, tóc thắt bím',shirt:0xffffff,pants:0xffffff,hat:'bun',dress:1,hair:0x1b130d,skin:0xf3cfa8,hi:'"Mình sẵn sàng học hỏi mọi điều!"'},
+ {id:'khoa',name:'Khoa',d:'Áo bà ba xanh, khăn rằn miền Tây',shirt:0x2f6f9f,pants:0x1f1a16,hat:'khan',hair:0x1b130d,skin:0xd9a77a,hi:'"Đi một ngày đàng, học một sàng khôn."'},
+ {id:'hoa',name:'Hoa',d:'Áo thổ cẩm vùng cao, vòng bạc',shirt:0x2a2340,pants:0xc23b4a,hat:'tc',dress:1,hair:0x1b130d,skin:0xe8bb90,hi:'"Mình mang theo sắc màu núi rừng!"'},
+ {id:'minh',name:'Minh',d:'Áo Đoàn xanh, khăn quàng',shirt:0x3a8f4f,pants:0x2b2b33,hat:'none',hair:0x231710,skin:0xeec29a,hi:'"Thanh niên xung kích, có mặt!"'},
+ {id:'lan',name:'Lan',d:'Áo tứ thân, nón quai thao',shirt:0x8a4b2a,pants:0x2b1d12,hat:'quai',dress:1,hair:0x1b130d,skin:0xf0c9a0,hi:'"Gìn giữ nét xưa, bước tới tương lai."'}
+];
+const hex=n=>'#'+n.toString(16).padStart(6,'0');
 
-        // 2. SINH THÀNH MENU DỌC THEO KHỐI LỚP
-        function renderMenu() {
-            currentGrade = document.getElementById('grade-picker').value;
-            const data = (currentGrade === "10") ? data10 : (currentGrade === "11") ? data11 : data12;
-            
-            if (!data || data.length === 0) {
-                document.getElementById('menu-list').innerHTML = "<p style='padding:15px; color:var(--text-sub)'>Chưa có dữ liệu...</p>";
-                document.getElementById('display').innerHTML = "<h1>Hệ thống trống</h1><p>Nội dung đang được cập nhật thêm.</p>";
-                document.getElementById('slide-tabs').style.display = 'none';
-                document.getElementById('nav-ui').style.display = 'none';
-                return;
-            }
+const B=[
+{t:'Gốc phượng tri âm',zone:'Sân trường làng',topic:'Phát triển các mối quan hệ tốt đẹp với thầy cô và các bạn',npc:'Cô giáo Thảo',col:0xc0392b,badge:'Hoa Phượng Tri Âm',
+ hi:'Năm cuối cấp rồi, con đã giữ gìn tình thầy trò, bạn bè thế nào?',
+ req:['Nuôi dưỡng, giữ gìn, mở rộng quan hệ tốt đẹp với thầy cô, bạn bè','Hợp tác với mọi người trong hoạt động chung','Giải quyết mâu thuẫn, thể hiện quan điểm phù hợp trước dư luận trên mạng xã hội','Tham gia xây dựng truyền thống nhà trường'],
+ q:[
+ ['Phát hiện một bạn bị nói xấu trong nhóm chat lớp, cách làm phù hợp nhất là gì?','Nhắn riêng hỏi han bạn ấy, nhắc nhẹ nhóm và báo giáo viên chủ nhiệm nếu sự việc tiếp diễn','Im lặng cho qua vì không liên quan đến mình','Chia sẻ tiếp cho cả lớp cùng biết','Rời nhóm và không nói gì','Lên tiếng đúng cách vừa bảo vệ bạn, vừa không làm mâu thuẫn lớn thêm.'],
+ ['Việc làm nào giúp nuôi dưỡng mối quan hệ tốt đẹp với thầy cô?','Chủ động hỏi bài, chia sẻ khó khăn và giữ lễ phép cả trong lẫn ngoài giờ học','Chỉ tìm gặp thầy cô khi cần xin điểm','Tránh tiếp xúc để khỏi bị chú ý','Nhờ bạn nói hộ mọi việc','Quan hệ thầy trò bền chặt nhờ sự chủ động, chân thành và tôn trọng.'],
+ ['Khi làm việc nhóm, một bạn không đồng ý với ý kiến chung. Nhóm nên làm gì?','Lắng nghe lí do, cùng phân tích ưu nhược điểm rồi thống nhất','Gạt đi vì bạn ấy là thiểu số','Để bạn ấy tự làm phần riêng','Nhóm trưởng quyết luôn cho nhanh','Hợp tác tốt là tôn trọng ý kiến khác biệt và cùng đi đến đồng thuận.'],
+ ['Bước đầu tiên khi giải quyết mâu thuẫn với bạn là gì?','Bình tĩnh, xác định rõ nguyên nhân gây mâu thuẫn','Kể chuyện với cả lớp để phân xử','Cắt đứt liên lạc với bạn','Đăng trạng thái bày tỏ bức xúc','Hiểu đúng nguyên nhân thì mới tìm được cách giải quyết phù hợp.'],
+ ['Một bài đăng bàn tán chuyện riêng của bạn cùng lớp đang lan rộng. Quan điểm phù hợp là gì?','Không bình luận, không chia sẻ; tôn trọng đời tư và bảo vệ bạn','Bình luận theo số đông cho an toàn','Chia sẻ để cảnh báo người khác','Bổ sung thêm thông tin mình biết','Tôn trọng quyền riêng tư là chuẩn mực ứng xử văn minh trên mạng.'],
+ ['Cách mở rộng các mối quan hệ bạn bè lành mạnh là gì?','Tham gia câu lạc bộ, hoạt động Đoàn và làm quen bạn có chung sở thích','Kết bạn với mọi tài khoản lạ trên mạng','Chỉ chơi với bạn cùng bàn','Tặng quà để được làm bạn','Hoạt động tập thể là môi trường an toàn để kết nối bạn bè mới.'],
+ ['Hoạt động xây dựng truyền thống nhà trường có ý nghĩa gì?','Gắn kết tập thể, bồi đắp niềm tự hào và trách nhiệm với trường','Chủ yếu để trang trí trường','Chỉ dành cho cán bộ Đoàn','Thay thế giờ học chính khóa','Truyền thống tốt đẹp tạo nên bản sắc và sức mạnh của tập thể.'],
+ ['Lớp chuẩn bị tri ân thầy cô dịp 20/11. Việc nên làm là gì?','Lập kế hoạch, phân công rõ việc và cùng thực hiện đúng hạn','Để lớp trưởng lo hết','Góp tiền mua một món quà thật đắt','Mỗi người tự làm theo ý mình','Kế hoạch rõ ràng giúp cả lớp cùng tham gia và làm tốt hơn.']]},
+{t:'Bước chân trưởng thành',zone:'Đồi chè',topic:'Tôi trưởng thành',npc:'Bác hái chè',col:0x3f8f3a,badge:'Búp Chè Vững Chãi',
+ hi:'Búp chè non phải qua nắng sương mới thơm. Người cũng vậy con ạ.',
+ req:['Nhận diện biểu hiện trưởng thành của bản thân','Nhận biết phẩm chất ý chí, sự đam mê; tư duy độc lập; khả năng thích ứng','Thực hiện công việc theo kế hoạch, giữ cam kết','Điều chỉnh cảm xúc, ứng xử hợp lí trong giao tiếp'],
+ q:[
+ ['Biểu hiện nào cho thấy một người đã trưởng thành?','Biết chịu trách nhiệm về lời nói và việc làm của mình','Có chiều cao như người lớn','Không cần nghe ý kiến của ai','Được tự do tiêu tiền','Trưởng thành là trưởng thành về nhận thức và trách nhiệm, không chỉ về cơ thể.'],
+ ['Người có tư duy độc lập thường làm gì?','Tự tìm hiểu, so sánh nhiều nguồn trước khi đưa ra ý kiến riêng','Luôn làm trái ý số đông','Tin ngay điều người nổi tiếng nói','Chỉ làm đúng theo hướng dẫn','Tư duy độc lập dựa trên thông tin được kiểm chứng, không phải để khác người.'],
+ ['Biểu hiện nào thể hiện phẩm chất ý chí?','Kiên trì theo đuổi mục tiêu dù gặp khó khăn, thất bại','Bỏ cuộc khi thấy khó','Chỉ làm việc mình thích','Thay đổi mục tiêu liên tục','Ý chí giúp ta vượt qua trở ngại để đi đến đích.'],
+ ['Khi chuyển đến môi trường mới, người thích ứng tốt sẽ làm gì?','Chủ động tìm hiểu quy định, làm quen người mới và điều chỉnh thói quen','Giữ nguyên mọi thói quen cũ','Chờ người khác đến làm quen','Than phiền và so sánh với nơi cũ','Thích ứng là chủ động thay đổi để hòa nhập và phát triển.'],
+ ['Em đã hứa nộp sản phẩm nhóm vào thứ Sáu nhưng còn nhiều việc. Cách làm có trách nhiệm là gì?','Chia nhỏ việc, ưu tiên phần quan trọng và báo sớm cho nhóm nếu cần hỗ trợ','Im lặng rồi nộp trễ','Làm qua loa cho xong','Đổ lỗi cho bạn khác','Giữ cam kết đi cùng với việc chủ động thông báo khi gặp khó khăn.'],
+ ['Khi đang rất tức giận vì bị hiểu lầm, em nên làm gì trước?','Hít thở sâu, tạm dừng rồi trao đổi khi đã bình tĩnh','Nói lại ngay cho hả giận','Đập đồ để giải tỏa','Giận dỗi, không nói chuyện nữa','Tạm dừng giúp cảm xúc lắng xuống để ứng xử hợp lí hơn.'],
+ ['Đam mê lành mạnh mang lại điều gì?','Động lực học tập, rèn luyện và phát triển bản thân lâu dài','Lí do để bỏ qua các nhiệm vụ khác','Thành công ngay lập tức','Không cần lập kế hoạch','Đam mê là nguồn năng lượng, nhưng vẫn cần kế hoạch và kỉ luật.'],
+ ['Công cụ nào giúp thực hiện kế hoạch đúng thời gian?','Lịch tuần và danh sách việc cần làm có hạn chót','Chỉ cần nhớ trong đầu','Làm khi nào có hứng','Chờ người khác nhắc','Ghi ra giấy hoặc ứng dụng giúp theo dõi và không bỏ sót việc.']]},
+{t:'Thắp đèn bản thân',zone:'Phố cổ đèn lồng',topic:'Hoàn thiện bản thân',npc:'Ông thợ đèn lồng',col:0xe3a72f,badge:'Đèn Lồng Tỏa Sáng',
+ hi:'Mỗi chiếc đèn đẹp nhờ từng nan tre ngay ngắn. Con muốn thắp chiếc đèn của mình chứ?',
+ req:['Đánh giá điểm mạnh, hạn chế của bản thân','Rèn luyện để hoàn thiện bản thân','Lập và thực hiện kế hoạch phát triển tài chính của bản thân'],
+ q:[
+ ['Để biết điểm mạnh, điểm hạn chế của mình, cách làm tốt nhất là gì?','Tự đánh giá kết hợp lắng nghe nhận xét của thầy cô, bạn bè, gia đình','Chỉ tin vào cảm nhận riêng','Chỉ nghe lời khen','So sánh mình với người nổi tiếng','Nhiều góc nhìn giúp đánh giá bản thân khách quan hơn.'],
+ ['Nguyên tắc nào giúp quản lí tiền cá nhân hiệu quả?','Lập ngân sách, tiết kiệm trước rồi mới chi tiêu','Tiêu trước, còn dư mới tiết kiệm','Thiếu thì vay bạn','Thích là mua ngay','Tiết kiệm trước giúp hình thành thói quen tài chính vững vàng.'],
+ ['Khoản nào là khoản "cần" chứ không phải khoản "muốn"?','Tiền mua sách, đồ dùng học tập','Điện thoại đời mới nhất','Trà sữa mỗi ngày','Vé xem ca nhạc','Khoản "cần" là thiết yếu cho học tập, sinh hoạt.'],
+ ['Một mục tiêu tài chính tốt cần có đặc điểm gì?','Cụ thể, đo được, có thời hạn, ví dụ tiết kiệm 1,2 triệu đồng trong 6 tháng','Càng nhiều tiền càng tốt','Không cần thời hạn','Giống mục tiêu của bạn bè','Mục tiêu cụ thể giúp lập kế hoạch và theo dõi tiến độ.'],
+ ['Cách tạo thêm thu nhập nào phù hợp với học sinh?','Làm việc nhẹ hợp pháp hoặc bán sản phẩm tự làm khi được gia đình đồng ý','Nhận "việc nhẹ lương cao" trên mạng','Vay tiền qua ứng dụng tín dụng','Tham gia cá cược','Thu nhập phải hợp pháp, an toàn và không ảnh hưởng việc học.'],
+ ['Nhận ra mình hay trì hoãn, bước đầu nên làm là gì?','Tìm nguyên nhân và bắt đầu ngay một việc nhỏ trong 5 phút','Chờ đến khi có động lực','Tự trách bản thân','Bỏ qua vì ai cũng vậy','Bắt đầu bằng việc nhỏ giúp vượt qua sức ì.'],
+ ['Tự hoàn thiện bản thân là quá trình như thế nào?','Liên tục, diễn ra suốt đời','Kết thúc khi tốt nghiệp','Chỉ dành cho người học kém','Chỉ cần làm một lần','Ai cũng có thể tốt hơn mỗi ngày.'],
+ ['Dấu hiệu nào cho thấy một lời mời có thể là lừa đảo tài chính?','Hứa lợi nhuận rất cao, rất nhanh và yêu cầu nạp tiền trước','Cửa hàng niêm yết giá rõ ràng','Có hóa đơn khi mua hàng','Ngân hàng yêu cầu giấy tờ khi mở tài khoản tại quầy','Lợi nhuận "quá tốt để là thật" là dấu hiệu cảnh báo.']]},
+{t:'Mâm cơm sum vầy',zone:'Nhà rường ven sông',topic:'Trách nhiệm với gia đình',npc:'Bà nội',col:0x8a5a2b,badge:'Mái Ấm Yêu Thương',
+ hi:'Nhà có êm ấm là nhờ ai cũng biết phần việc của mình đó cháu.',
+ req:['Thể hiện trách nhiệm với gia đình','Tham gia tổ chức cuộc sống gia đình','Phân tích ảnh hưởng của thu nhập, chi tiêu và lối sống đến chi phí sinh hoạt'],
+ q:[
+ ['Ở tuổi học sinh, em thể hiện trách nhiệm với gia đình bằng cách nào?','Chủ động làm việc nhà, quan tâm ông bà, em nhỏ và học tập tốt','Chỉ cần học giỏi là đủ','Việc nhà là của bố mẹ','Đợi được nhắc mới làm','Trách nhiệm thể hiện qua việc làm cụ thể hằng ngày.'],
+ ['Khi thu nhập gia đình giảm, em nên làm gì?','Cùng gia đình rà soát, cắt khoản chưa cần thiết và phụ giúp việc nhà','Vẫn đòi mua sắm như cũ','Không quan tâm','Bỏ học đi làm ngay','Chia sẻ khó khăn cùng gia đình là biểu hiện của sự trưởng thành.'],
+ ['Vì sao lối sống ảnh hưởng đến chi phí sinh hoạt của gia đình?','Thói quen tiêu dùng quyết định phần lớn khoản chi hằng tháng','Chi phí chỉ phụ thuộc giá cả','Lối sống không liên quan đến chi tiêu','Chỉ thu nhập mới quyết định chi phí','Ăn uống, đi lại, giải trí theo thói quen đều tạo nên chi phí.'],
+ ['Cách tiết kiệm điện nước nào phù hợp trong gia đình?','Tắt thiết bị khi không dùng, sửa vòi nước rò rỉ','Để điều hòa ở 18°C','Mở vòi nước khi đánh răng','Cắm sạc điện thoại suốt đêm','Thói quen nhỏ giúp giảm chi phí và bảo vệ môi trường.'],
+ ['Việc làm nào giữ gìn nếp nhà truyền thống?','Duy trì bữa cơm chung, hỏi han, chúc mừng nhau dịp lễ Tết','Mỗi người ăn riêng một giờ','Bỏ qua ngày giỗ ông bà','Chỉ liên lạc với nhau qua tin nhắn','Bữa cơm chung là nơi các thành viên gắn kết, sẻ chia.'],
+ ['Bố mẹ và em bất đồng về việc chọn ngành học. Em nên làm gì?','Trình bày suy nghĩ có căn cứ, lắng nghe và cùng tìm phương án','Im lặng làm theo dù không thích','Cãi lại gay gắt','Tự quyết, không cần hỏi bố mẹ','Đối thoại tôn trọng giúp cả nhà hiểu nhau và quyết định tốt hơn.'],
+ ['Thu nhập thực tế của gia đình được hiểu là gì?','Phần thu nhập dùng được sau các khoản bắt buộc, có tính đến sức mua','Tổng lương ghi trong hợp đồng','Số tiền tiết kiệm','Số tiền đi vay','Sức mua thật sự mới cho biết gia đình chi tiêu được bao nhiêu.'],
+ ['Cách tổ chức cuộc sống gia đình khoa học là gì?','Lập lịch phân công việc nhà và kế hoạch chi tiêu hằng tháng','Ai rảnh thì làm','Mua sắm theo cảm hứng','Một người làm hết mọi việc','Phân công rõ ràng giúp mọi người cùng chia sẻ việc nhà.']]},
+{t:'Phiên chợ nghĩa tình',zone:'Chợ quê',topic:'Xây dựng cộng đồng',npc:'Anh Bí thư Đoàn xã',col:0xd2691e,badge:'Gánh Hàng Nghĩa Tình',
+ hi:'Chợ quê không chỉ bán buôn, còn là nơi người ta đỡ đần nhau.',
+ req:['Thiết lập các mối quan hệ xã hội tích cực','Thực hiện hoạt động giáo dục đoàn kết dân tộc, hòa bình, hữu nghị','Lập, thực hiện và quản lí dự án tình nguyện nhân đạo','Đánh giá ý nghĩa của hoạt động xã hội'],
+ q:[
+ ['Bước đầu tiên khi lập dự án tình nguyện là gì?','Khảo sát, xác định nhu cầu thực tế của cộng đồng','Mua quà trước','Đăng bài kêu gọi ngay','Chọn ngày đi','Đúng nhu cầu thì sự giúp đỡ mới thật sự có ích.'],
+ ['Quản lí dự án hiệu quả cần điều gì?','Phân công rõ người, việc, thời hạn và theo dõi tiến độ','Ai làm gì cũng được','Chỉ cần nhiệt tình','Trưởng nhóm làm hết','Phân công và theo dõi giúp dự án đi đúng kế hoạch.'],
+ ['Tinh thần đoàn kết dân tộc thể hiện qua hành động nào?','Tôn trọng phong tục, tiếng nói của các dân tộc anh em','Chê bai trang phục của dân tộc khác','Chỉ chơi với người cùng dân tộc','Bắt chước giọng nói để trêu đùa','Việt Nam có 54 dân tộc anh em, tôn trọng nhau là nền tảng đoàn kết.'],
+ ['Hoạt động hữu nghị nào phù hợp với học sinh?','Giao lưu văn hóa, kết nối bạn bè quốc tế qua dự án học tập','Chia sẻ thông tin sai lệch về nước khác','Bình luận kì thị trên mạng','Không quan tâm đến thế giới','Hiểu biết lẫn nhau là nền tảng của hòa bình, hữu nghị.'],
+ ['Hoạt động xã hội có ý nghĩa gì với học sinh?','Rèn kĩ năng, lan tỏa yêu thương và góp phần phát triển cộng đồng','Chỉ để lấy điểm rèn luyện','Để được nổi tiếng','Không có ý nghĩa gì','Người giúp và người được giúp đều nhận được giá trị.'],
+ ['Khi tổ chức quyên góp, nhóm cần làm gì với tiền và hàng?','Công khai, minh bạch các khoản thu chi','Giữ kín cho đỡ phiền','Chỉ báo tổng số tiền','Dùng tạm khi cần','Minh bạch tạo niềm tin cho người đóng góp.'],
+ ['Thái độ nào giúp thiết lập quan hệ xã hội tích cực?','Chủ động, tự tin, tôn trọng và sẵn sàng giúp đỡ','Rụt rè, chờ người khác bắt chuyện','Chỉ giao tiếp khi có lợi','Hay phán xét người khác','Sự chân thành và tôn trọng mở ra các mối quan hệ tốt.'],
+ ['Sau khi kết thúc dự án tình nguyện, việc cần làm là gì?','Đánh giá kết quả, rút kinh nghiệm và cảm ơn người tham gia','Giải tán nhóm ngay','Chỉ cần chụp ảnh lưu niệm','Đăng lên mạng là đủ','Đánh giá giúp dự án lần sau làm tốt hơn.']]},
+{t:'Giữ màu lúa chín',zone:'Ruộng bậc thang',topic:'Chung tay gìn giữ, bảo tồn cảnh quan thiên nhiên',npc:'Chị Sùng Thị Mỷ',col:0xc9a227,badge:'Bậc Thang Vàng',
+ hi:'Ruộng này cha ông làm mấy trăm năm. Giữ được nó cần cả bạn nữa.',
+ req:['Đánh giá thực trạng cảnh quan thiên nhiên ở địa phương','Đề xuất và thực hiện biện pháp bảo tồn','Tuyên truyền, vận động mọi người cùng bảo tồn cảnh quan'],
+ q:[
+ ['Hành vi nào làm tổn hại cảnh quan khi tham quan?','Khắc tên lên đá, thân cây để lưu niệm','Chụp ảnh từ lối đi','Mang rác của mình về','Đi theo hướng dẫn viên','Vết khắc tồn tại rất lâu và làm xấu cảnh quan chung.'],
+ ['Du lịch có trách nhiệm là gì?','Đi đúng lối, giữ vệ sinh, tôn trọng văn hóa người bản địa','Hái hoa làm kỉ niệm','Nhặt đá đẹp mang về','Bật loa to cho vui','Mỗi du khách là một người giữ gìn cảnh đẹp.'],
+ ['Ruộng bậc thang vùng cao là loại cảnh quan nào?','Cảnh quan do con người dày công tạo dựng trên sườn núi','Rừng nguyên sinh tự nhiên','Vịnh biển','Hoang mạc','Ruộng bậc thang là kết tinh lao động của đồng bào vùng cao.'],
+ ['Muốn đánh giá thực trạng cảnh quan địa phương, nên dựa vào đâu?','Quan sát thực tế, chụp ảnh, phỏng vấn người dân','Đoán theo cảm nhận','Đọc bình luận trên mạng','Một tấm ảnh cũ','Thông tin thực tế giúp đánh giá đúng và đề xuất phù hợp.'],
+ ['Biện pháp bảo tồn nào phù hợp với học sinh?','Trồng cây, dọn vệ sinh và tuyên truyền tại địa phương','Chờ chính quyền làm','Chỉ đăng ảnh đẹp lên mạng','Không đến những nơi đó nữa','Hành động nhỏ, đều đặn tạo thay đổi lớn.'],
+ ['Thông điệp tuyên truyền nào hiệu quả hơn?','Ngắn, rõ, kèm hành động cụ thể như "Mang rác của bạn về"','Dài, nhiều số liệu','Chỉ trích người khác','Dọa phạt nặng','Thông điệp rõ ràng dễ nhớ, dễ làm theo.'],
+ ['Vịnh Hạ Long được UNESCO công nhận là gì?','Di sản thiên nhiên thế giới','Di sản văn hóa phi vật thể','Khu bảo tồn biển đầu tiên của thế giới','Kì quan nhân tạo','Hạ Long nổi tiếng với hàng nghìn đảo đá vôi.'],
+ ['Vì sao rác nhựa ở khu du lịch gây hại lâu dài?','Phân hủy rất lâu, gây ô nhiễm đất, nước và hại sinh vật','Vì nhìn không đẹp','Vì có mùi','Vì tốn chỗ chứa','Rác nhựa có thể tồn tại hàng trăm năm.']]},
+{t:'Xuồng ba lá xanh',zone:'Rừng tràm sông nước',topic:'Bảo vệ thế giới tự nhiên',npc:'Chú kiểm lâm Tư',col:0x2f7d5b,badge:'Cánh Cò Tràm Xanh',
+ hi:'Rừng còn thì cò còn, cá còn. Lên xuồng đi con!',
+ req:['Hiểu vai trò của đa dạng sinh học và các loài cần bảo vệ','Thực hiện, tuyên truyền biện pháp bảo vệ động, thực vật','Chung tay ứng phó với biến đổi khí hậu'],
+ q:[
+ ['Việc làm nào góp phần bảo vệ động vật hoang dã?','Không mua bán, sử dụng sản phẩm từ động vật hoang dã','Mua chim về thả để làm phúc','Nuôi động vật hoang dã làm cảnh','Ăn đặc sản rừng','Không có cầu thì không có cung.'],
+ ['Sếu đầu đỏ thường về đâu ở Việt Nam?','Vườn quốc gia Tràm Chim (Đồng Tháp)','Vườn quốc gia Cúc Phương','Vườn quốc gia Ba Vì','Đảo Phú Quốc','Tràm Chim là vùng đất ngập nước nổi tiếng với sếu đầu đỏ.'],
+ ['Voọc chà vá chân nâu sinh sống nổi tiếng ở đâu?','Bán đảo Sơn Trà (Đà Nẵng)','Rừng tràm Trà Sư','Đồng bằng sông Hồng','Vịnh Hạ Long','Sơn Trà là "ngôi nhà" của loài voọc quý hiếm này.'],
+ ['Vì sao đa dạng sinh học quan trọng?','Giữ cân bằng sinh thái, cung cấp thực phẩm, thuốc và không khí sạch','Chỉ để làm đẹp','Chỉ phục vụ du lịch','Không ảnh hưởng con người','Mỗi loài là một mắt xích trong hệ sinh thái.'],
+ ['Học sinh có thể ứng phó biến đổi khí hậu bằng cách nào?','Tiết kiệm năng lượng, trồng cây, hạn chế túi nilon','Không làm gì vì quá lớn','Đốt rác tại nhà','Dùng đồ nhựa một lần','Hành động nhỏ của nhiều người tạo nên thay đổi lớn.'],
+ ['Rừng ngập mặn có vai trò gì?','Chắn sóng, chống sạt lở bờ biển và là nơi sinh sản của nhiều loài thủy sản','Chỉ cung cấp củi','Không có tác dụng','Làm nước mặn hơn','Rừng ngập mặn là "lá chắn xanh" của vùng ven biển.'],
+ ['Phát hiện người đặt bẫy chim trong rừng, em nên làm gì?','Báo cho kiểm lâm hoặc chính quyền địa phương','Mua lại chim để thả','Chụp ảnh đăng mạng rồi thôi','Bỏ qua','Báo đúng nơi giúp xử lí kịp thời và an toàn cho em.'],
+ ['Rừng tràm Trà Sư thuộc tỉnh nào?','An Giang','Cà Mau','Đồng Tháp','Kiên Giang','Trà Sư nằm ở vùng Bảy Núi, An Giang.']]},
+{t:'Lò gốm và xưởng mới',zone:'Làng nghề',topic:'Nghề nghiệp và những yêu cầu với người lao động trong xã hội hiện đại',npc:'Nghệ nhân gốm và chị kĩ sư',col:0x9c4a2a,badge:'Bình Gốm Tinh Hoa',
+ hi:'Nghề xưa cần đôi tay khéo, nghề nay cần thêm cái đầu biết học suốt đời.',
+ req:['Phân tích yêu cầu của nghề trong xã hội hiện đại','Rèn luyện tính chuyên nghiệp','Đảm bảo an toàn và sức khỏe nghề nghiệp','Phân tích thông tin cơ bản về thị trường lao động; trải nghiệm thực tế nghề'],
+ q:[
+ ['Phẩm chất nào thể hiện tính chuyên nghiệp trong công việc?','Đúng giờ, giữ cam kết, chủ động học kĩ năng mới','Làm theo cảm hứng','Chỉ làm khi có người giám sát','Ngại thay đổi','Chuyên nghiệp là đáng tin cậy và luôn tiến bộ.'],
+ ['Thợ hàn cần trang bị bảo hộ nào?','Mặt nạ hoặc kính hàn, găng tay và quần áo chống cháy','Chỉ cần khẩu trang vải','Kính râm thời trang','Không cần gì nếu làm nhanh','Tia hàn và xỉ nóng có thể gây bỏng, hại mắt.'],
+ ['Yêu cầu chung với người lao động trong xã hội hiện đại là gì?','Kĩ năng số, ngoại ngữ và học tập suốt đời','Chỉ cần bằng cấp','Chỉ cần sức khỏe','Làm một nghề cả đời không đổi','Công việc thay đổi nhanh nên cần học liên tục.'],
+ ['Thông tin thị trường lao động gồm những gì?','Nhu cầu tuyển dụng, mức lương, yêu cầu kĩ năng của các ngành','Chỉ danh sách trường đại học','Chỉ điểm chuẩn','Chỉ ý kiến bạn bè','Hiểu thị trường giúp chọn nghề sát thực tế.'],
+ ['Nguồn thông tin thị trường lao động đáng tin cậy là gì?','Báo cáo của cơ quan nhà nước, trung tâm dịch vụ việc làm','Tin đồn trên mạng xã hội','Quảng cáo "việc nhẹ lương cao"','Lời truyền miệng không rõ nguồn','Nguồn chính thống có số liệu được kiểm chứng.'],
+ ['Nhân viên văn phòng bảo vệ sức khỏe nghề nghiệp bằng cách nào?','Ngồi đúng tư thế, nghỉ mắt định kì, vận động giữa giờ','Ngồi liên tục cho xong việc','Thức khuya làm bù','Bỏ bữa trưa','Mỗi nghề đều có nguy cơ riêng cần phòng tránh.'],
+ ['Chuyển đổi số làm tăng nhu cầu ở nhóm nghề nào?','Công nghệ thông tin, phân tích dữ liệu, tự động hóa','Chỉ nghề thủ công','Không nhóm nào','Chỉ nghề nông','Doanh nghiệp số hóa cần nhiều nhân lực công nghệ.'],
+ ['Trải nghiệm thực tế nghề nghiệp giúp em điều gì?','Hiểu rõ công việc, môi trường và tự đánh giá sự phù hợp của bản thân','Được trả lương cao','Không cần học nữa','Chọn được nghề ngay lập tức','Trải nghiệm là cách kiểm tra nghề "thật" so với tưởng tượng.']]},
+{t:'Ngọn hải đăng định hướng',zone:'Bến thuyền vịnh đá',topic:'Rèn luyện phẩm chất, năng lực phù hợp với định hướng nghề nghiệp',npc:'Ông lão giữ hải đăng',col:0x2a5d8f,badge:'Hải Đăng Định Hướng',
+ hi:'Thuyền ra khơi cần biết hướng. Con đã chọn hướng đi cho mình chưa?',
+ req:['Xác định phẩm chất, năng lực phù hợp với nghề định chọn','Rèn luyện theo định hướng nghề nghiệp','Lựa chọn cơ sở đào tạo, ngành học phù hợp','Thể hiện sự tự tin về bản thân và định hướng nghề nghiệp'],
+ q:[
+ ['Khi chọn trường, ngành học, yếu tố nào cần cân nhắc trước tiên?','Sự phù hợp giữa năng lực, sở thích của bản thân với yêu cầu của ngành','Ngành bạn thân chọn','Ngành đang "hot" trên mạng','Trường gần nhà nhất','Phù hợp với bản thân thì mới học tốt và gắn bó lâu dài.'],
+ ['Biểu hiện nào cho thấy em tự tin với định hướng nghề nghiệp?','Trình bày được lí do chọn ngành và kế hoạch rèn luyện cụ thể','Nói chắc sẽ đỗ mà không chuẩn bị','Giấu kín không cho ai biết','Thay đổi ý định mỗi tuần','Tự tin dựa trên hiểu biết và sự chuẩn bị.'],
+ ['Người định hướng nghề kĩ thuật nên rèn luyện điều gì?','Tính cẩn thận, tuân thủ an toàn và kĩ năng thực hành','Chỉ học lí thuyết','Làm nhanh, bỏ qua quy trình','Ngại va chạm thực tế','Nghề kĩ thuật đòi hỏi chính xác và an toàn.'],
+ ['Tìm hiểu cơ sở đào tạo, em cần xem những thông tin gì?','Chương trình đào tạo, điều kiện tuyển sinh, học phí và cơ hội việc làm','Chỉ xem ảnh khuôn viên','Chỉ xem điểm chuẩn năm trước','Chỉ hỏi bạn bè','Thông tin đầy đủ giúp chọn trường phù hợp.'],
+ ['Nếu điểm chưa đủ vào ngành mơ ước, em có thể làm gì?','Cân nhắc ngành gần, trường khác hoặc con đường học nghề phù hợp','Bỏ không học nữa','Chọn đại một ngành bất kì','Tự trách bản thân mãi','Có nhiều con đường dẫn đến mục tiêu nghề nghiệp.'],
+ ['Một kế hoạch rèn luyện tốt cần có gì?','Mục tiêu, việc làm cụ thể, thời gian và cách tự đánh giá','Chỉ cần một câu khẩu hiệu','Không cần thời hạn','Càng nhiều việc càng tốt','Kế hoạch rõ ràng giúp theo dõi sự tiến bộ.'],
+ ['Mô hình Holland (RIASEC) giúp em điều gì?','Nhận biết nhóm sở thích nghề nghiệp phù hợp với tính cách','Biết chắc điểm thi','Chọn trường gần nhà','Tính học phí','Đây là công cụ tham khảo, cần kết hợp với tự đánh giá năng lực.'],
+ ['Phẩm chất nào cần cho mọi nghề nghiệp?','Trung thực và trách nhiệm','Chỉ cần giỏi giao tiếp','Chỉ cần ngoại hình','Chỉ cần quen biết','Đó là nền tảng để người lao động được tin tưởng.']]}
+];
 
-            document.getElementById('menu-list').innerHTML = data.map((l, i) => `
-                <div class="menu-item" id="menu-item-${i}" onclick="showLesson(${i}, 1)">
-                    ${l.title}
-                </div>
-            `).join('');
-            
-            showLesson(0, 1);
-        }
+/* ================= LƯU TIẾN ĐỘ ================= */
+const KEY='langTraiNghiem.v1';
+let S={char:null,name:'',cls:'',visited:Array(9).fill(false),best:Array(9).fill(0),tries:Array(9).fill(0),date:Array(9).fill(''),msg:'',done:false};
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);S=Object.assign(S,o)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const badges=()=>S.best.filter(v=>v>=4).length;
+const tier=i=>S.best[i]>=6?'g':S.best[i]>=4?'s':'';
+const today=()=>{const d=new Date();return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()};
+const $=id=>document.getElementById(id);
 
-        // 3. CƠ CHẾ CHIA SLIDE VÀ PHÂN TÍCH KHỐI KHẢO SÁT
-        function showLesson(index, slideNum = 1) {
-            currentIndex = index;
-            currentSlide = slideNum;
-            
-            const data = (currentGrade === "10") ? data10 : (currentGrade === "11") ? data11 : data12;
-            if (!data[index]) return;
-            const lesson = data[index];
-            
-            // Đo đạc tổng số slide lớn nhất
-            let maxSlide = 1;
-            if (lesson.blocks && Array.isArray(lesson.blocks)) {
-                lesson.blocks.forEach(b => { if(b.slide > maxSlide) maxSlide = b.slide; });
-            }
+/* ================= ÂM THANH (tự tổng hợp) ================= */
+let AC=null,sndOn=true,lastAmb=0;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function tone(f,dur,type,vol,when){const a=ac();if(!a||!sndOn)return;const t=a.currentTime+(when||0);const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
+const chime=()=>[1318,1568,2093].forEach((f,i)=>tone(f,1.2,'sine',.08,i*.09));
+const thud=()=>{tone(180,.25,'triangle',.2);tone(120,.3,'sine',.15,.02)};
+const fanfare=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.6,'triangle',.09,i*.14));
+const PENTA=[293.7,329.6,392,440,523.3,587.3,659.3];
+function ambient(t){if(!sndOn||!AC)return;if(t-lastAmb>2.6+Math.random()*2){lastAmb=t;const f=PENTA[Math.floor(Math.random()*PENTA.length)];tone(f,2.2,'triangle',.035);if(Math.random()<.4)tone(f*1.5,1.8,'sine',.02,.35)}}
 
-            // Sinh các nút tab chọn nhanh slide
-            const slideTabs = document.getElementById('slide-tabs');
-            if (lesson.blocks && Array.isArray(lesson.blocks)) {
-                slideTabs.style.display = 'flex';
-                slideTabs.innerHTML = Array.from({length: maxSlide}, (_, i) => i + 1).map(num => `
-                    <button onclick="showLesson(${index}, ${num})" style="
-                        padding: 8px 18px; 
-                        border-radius: 8px; 
-                        border: 1px solid ${num === currentSlide ? 'var(--primary)' : '#e2e8f0'};
-                        background: ${num === currentSlide ? 'var(--primary)' : 'white'};
-                        color: ${num === currentSlide ? 'white' : 'var(--text-sub)'};
-                        font-weight: 700;
-                        cursor: pointer;
-                        font-size: 0.9rem;
-                    ">Slide ${num}</button>
-                `).join('');
-            } else {
-                slideTabs.style.display = 'none';
-            }
+/* ================= ẢNH SVG ================= */
+function avatarSVG(c){
+ const sk=hex(c.skin),sh=hex(c.shirt),pa=hex(c.pants),hr=hex(c.hair);
+ let hat='';
+ if(c.hat==='non')hat=`<polygon points="20,38 60,8 100,38" fill="#e8d39a" stroke="#2b1d12" stroke-width="2"/>`;
+ if(c.hat==='quai')hat=`<ellipse cx="60" cy="30" rx="40" ry="7" fill="#3b2a1a"/><rect x="44" y="18" width="32" height="12" rx="4" fill="#3b2a1a"/>`;
+ if(c.hat==='bun')hat=`<path d="M86 44 q16 20 4 46" stroke="${hr}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+ if(c.hat==='tc')hat=`<rect x="36" y="20" width="48" height="14" rx="5" fill="#c23b4a"/><rect x="36" y="25" width="48" height="4" fill="#e3a72f"/>`;
+ const scarf=c.hat==='khan'?`<rect x="44" y="64" width="32" height="8" fill="#1f1a16"/><rect x="44" y="66" width="32" height="2" fill="#fff"/>`:c.id==='minh'?`<polygon points="48,64 72,64 60,80" fill="#d33"/>`:'';
+ const body=c.dress?`<path d="M42 66 h36 l8 52 h-52 z" fill="${sh}" stroke="#2b1d12" stroke-width="2"/>`:`<rect x="42" y="66" width="36" height="34" rx="8" fill="${sh}" stroke="#2b1d12" stroke-width="2"/><rect x="45" y="98" width="12" height="20" fill="${pa}"/><rect x="63" y="98" width="12" height="20" fill="${pa}"/>`;
+ const pack=c.id==='an'?`<rect x="74" y="70" width="12" height="24" rx="4" fill="#b3261e"/>`:'';
+ const ring=c.id==='hoa'?`<path d="M48 70 q12 8 24 0" stroke="#d9d9d9" stroke-width="3" fill="none"/>`:'';
+ return `<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="116" rx="30" ry="4" fill="rgba(0,0,0,.15)"/>${pack}${body}${ring}${scarf}<circle cx="60" cy="48" r="17" fill="${sk}" stroke="#2b1d12" stroke-width="2"/><path d="M43 46 q2 -18 17 -18 q15 0 17 18 q-6 -8 -17 -8 q-11 0 -17 8z" fill="${hr}"/><circle cx="54" cy="50" r="2" fill="#2b1d12"/><circle cx="66" cy="50" r="2" fill="#2b1d12"/><path d="M55 57 q5 4 10 0" stroke="#2b1d12" stroke-width="2" fill="none"/>${hat}</svg>`;
+}
+const SYM=[
+ '<g fill="#fff3e0">'+[0,72,144,216,288].map(a=>`<ellipse cx="50" cy="36" rx="7" ry="12" transform="rotate(${a} 50 50)"/>`).join('')+'<circle cx="50" cy="50" r="6" fill="#e3a72f"/></g>',
+ '<path d="M50 28 q22 18 0 46 q-22 -28 0 -46z" fill="#fff3e0"/><path d="M50 32 v38" stroke="#3f8f3a" stroke-width="3"/>',
+ '<ellipse cx="50" cy="52" rx="16" ry="20" fill="#fff3e0"/><rect x="44" y="28" width="12" height="6" fill="#fff3e0"/><rect x="44" y="70" width="12" height="6" fill="#fff3e0"/><path d="M34 52 h32 M36 44 h28 M36 60 h28" stroke="#e3a72f" stroke-width="2"/>',
+ '<polygon points="26,50 50,30 74,50" fill="#fff3e0"/><rect x="32" y="50" width="36" height="22" fill="#fff3e0"/><rect x="45" y="58" width="10" height="14" fill="#8a5a2b"/>',
+ '<path d="M24 40 q26 -10 52 0" stroke="#fff3e0" stroke-width="4" fill="none"/><path d="M26 44 v12 M74 44 v12" stroke="#fff3e0" stroke-width="2"/><path d="M18 56 q8 14 16 0z M66 56 q8 14 16 0z" fill="#fff3e0"/>',
+ '<path d="M24 70 h52 v-8 h-40 v-8 h30 v-8 h-20" stroke="#fff3e0" stroke-width="5" fill="none" stroke-linejoin="round"/>',
+ '<path d="M22 52 q14 -10 26 -2 q12 -14 30 -10 q-14 4 -18 14 q-6 14 -24 8z" fill="#fff3e0"/><path d="M48 62 l-4 12 M54 62 l2 12" stroke="#fff3e0" stroke-width="2"/>',
+ '<path d="M42 28 h16 v6 q14 8 12 24 q-2 14 -20 16 q-18 -2 -20 -16 q-2 -16 12 -24z" fill="#fff3e0"/><path d="M36 54 h28" stroke="#9c4a2a" stroke-width="3"/>',
+ '<polygon points="42,74 46,34 54,34 58,74" fill="#fff3e0"/><rect x="43" y="26" width="14" height="10" fill="#e3a72f"/><path d="M57 30 l18 -6 M57 32 l18 6" stroke="#e3a72f" stroke-width="2"/><path d="M45 46 h10 M44 58 h12" stroke="#2a5d8f" stroke-width="3"/>'
+];
+function badgeSVG(i,t){
+ const ring=t==='g'?'#e3a72f':t==='s'?'#c9ced6':'#b9ab90',fill=t?hex(B[i].col):'#9c917c';
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="${ring}" stroke="#2b1d12" stroke-width="3"/><circle cx="50" cy="50" r="36" fill="${fill}" stroke="#2b1d12" stroke-width="2"/>${SYM[i]}${t?'':'<circle cx="50" cy="50" r="36" fill="rgba(60,50,40,.45)"/>'}</svg>`;
+}
 
-            // Gom nội dung HTML của slide đang chọn
-            let htmlContent = "";
-            if (lesson.blocks && Array.isArray(lesson.blocks)) {
-                const activeBlocks = lesson.blocks.filter(b => !b.slide || b.slide === currentSlide);
-                
-                htmlContent = activeBlocks.map(block => {
-                    switch(block.type) {
-                        case 'text':
-                            return `<p>${block.text}</p>`;
-                        case 'definition':
-                            return `<div class="box-definition"><strong>${block.title || 'Định nghĩa'}:</strong> ${block.text}</div>`;
-                        case 'warning':
-                            return `<div class="box-warning"><strong>${block.title || 'Lưu ý nguy hiểm'}:</strong> ${block.text}</div>`;
-                        case 'summary':
-                            return `<div class="box-summary"><strong>${block.title || 'Tóm tắt bài học'}:</strong> ${block.text}</div>`;
-                        case 'list':
-                            return `<ul>${block.items.map(item => `<li>${item}</li>`).join('')}</ul>`;
-                        case 'table':
-                            const ths = block.headers.map(h => `<th>${h}</th>`).join('');
-                            const trs = block.rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('');
-                            return `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
-                        default:
-                            return "";
-                    }
-                }).join('');
-            } else {
-                htmlContent = lesson.content || "";
-            }
+/* ================= MÀN CHỌN NHÂN VẬT ================= */
+let pickId=S.char||'an';
+function drawChars(){
+ $('chars').innerHTML=CHARS.map(c=>`<button class="ch" data-id="${c.id}" aria-pressed="${c.id===pickId}">${avatarSVG(c)}${c.name}<small>${c.d}</small></button>`).join('');
+ const c=CHARS.find(x=>x.id===pickId);$('greet').textContent=c.name+': '+c.hi;
+}
+$('chars').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b)return;pickId=b.dataset.id;drawChars();tone(880,.4,'sine',.06)});
+$('inName').value=S.name;$('inCls').value=S.cls;
+$('bStart').onclick=()=>{ac();$('intro').style.display='none';$('pick').style.display='flex';drawChars()};
+$('bEnter').onclick=()=>{
+ const n=$('inName').value.trim();if(!n){$('inName').focus();$('inName').placeholder='Hãy nhập tên của con';return}
+ S.char=pickId;S.name=n;S.cls=$('inCls').value.trim();save();
+ $('pick').style.display='none';startGame();
+};
 
-            // Ghi nội dung ra màn hình
-            document.getElementById('display').innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid #f1f5f9; padding-bottom: 20px; margin-bottom: 30px;">
-                    <h1 style="border:none; margin:0; font-size:1.8rem; text-align:left;">${lesson.title}</h1>
-                    ${lesson.blocks ? `<span style="font-size:0.85rem; font-weight:800; background:#eef2ff; color:var(--primary); padding:6px 14px; border-radius:20px; flex-shrink: 0;">Slide ${currentSlide} / ${maxSlide}</span>` : ''}
-                </div>
-                <div class="article-body">${htmlContent}</div>
-                <div style="height: 10px;"></div>
-            `;
+/* ================= THẾ GIỚI 3D ================= */
+const cv=$('cv');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(55,1,.1,400);
+const hemi=new THREE.HemisphereLight(0xfff1d6,0x4c6b3a,.75);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe2b8,.9);sun.position.set(40,60,25);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,far:200});scene.add(sun);
+scene.fog=new THREE.Fog(0xf6d7b0,70,190);
 
-            // Khóa trạng thái nút bấm (ĐÃ KHẮC PHỤC LỖI KHÔNG NHẬN MAXSLIDE)
-            document.getElementById('nav-ui').style.display = 'flex';
-            document.getElementById('prev-btn').disabled = (index === 0 && currentSlide === 1);
-            document.getElementById('next-btn').disabled = (index === data.length - 1 && currentSlide === maxSlide);
-            
-            // Thiết lập trạng thái nền menu sidebar
-            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
-            const activeItem = document.getElementById(`menu-item-${index}`);
-            if (activeItem) activeItem.classList.add('active');
-            
-            document.getElementById('main-view').scrollTo(0, 0);
+const MC={};
+const M=(c,e)=>{const k=c+'_'+(e||0);if(!MC[k])MC[k]=new THREE.MeshLambertMaterial({color:c,flatShading:true,emissive:e?c:0,emissiveIntensity:e?.3:0});return MC[k]};
+function mesh(geo,c,x,y,z,sh){const m=new THREE.Mesh(geo,typeof c==='number'?M(c):c);m.position.set(x||0,y||0,z||0);if(sh!==false){m.castShadow=true;m.receiveShadow=true}return m}
+const box=(w,h,d,c,x,y,z)=>mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z);
+const cyl=(rt,rb,h,c,x,y,z,s)=>mesh(new THREE.CylinderGeometry(rt,rb,h,s||8),c,x,y,z);
+const sph=(r,c,x,y,z,d)=>mesh(new THREE.IcosahedronGeometry(r,d||1),c,x,y,z);
+const cone=(r,h,c,x,y,z,s)=>mesh(new THREE.ConeGeometry(r,h,s||8),c,x,y,z);
+const colliders=[];const col=(x,z,r)=>colliders.push({x,z,r});
+const glows=[];// vật phát sáng ban đêm
+function glow(r,c,x,y,z){const m=mesh(new THREE.IcosahedronGeometry(r,1),new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.2,flatShading:true}),x,y,z,false);glows.push(m);return m}
 
-            // Tự động gọi thư viện KaTeX vẽ công thức điện toán và xoay chiều 3 pha
-            if (typeof renderMathInBody === "function") {
-                renderMathInBody(document.getElementById('display'));
-            }
-        }
+// Mặt đất, đường vòng, hồ sen
+const ground=mesh(new THREE.CircleGeometry(140,48),0x7db35f,0,0,0);ground.rotation.x=-Math.PI/2;scene.add(ground);
+const paddy=mesh(new THREE.RingGeometry(47,90,48,1),0xd9b74a,0,.02,0);paddy.rotation.x=-Math.PI/2;scene.add(paddy);
+for(let a=0;a<48;a++){const t=a/48*Math.PI*2;for(const r of [52,60,68,76,84]){const l=box(.18,.12,7.5,0x9c8a3a,Math.cos(t)*r,.08,Math.sin(t)*r);l.rotation.y=-t;scene.add(l)}}
+const path=mesh(new THREE.RingGeometry(22.5,28.5,64,1),0xe4cf9f,0,.04,0);path.rotation.x=-Math.PI/2;scene.add(path);
+const spoke=mesh(new THREE.PlaneGeometry(5,14),0xe4cf9f,0,.05,35);spoke.rotation.x=-Math.PI/2;scene.add(spoke);
+const pondEdge=mesh(new THREE.CylinderGeometry(13.4,13.6,.6,40),0x9a8f7a,0,.1,0);scene.add(pondEdge);
+const water=mesh(new THREE.CircleGeometry(12.6,40),new THREE.MeshLambertMaterial({color:0x4fa3b8,flatShading:true}),0,.42,0,false);water.rotation.x=-Math.PI/2;scene.add(water);
+const lotusG=new THREE.Group();scene.add(lotusG);
+for(let i=0;i<46;i++){const a=Math.random()*Math.PI*2,r=6.5+Math.random()*5.5;const p=cyl(.7+Math.random()*.4,.7,.05,0x3f8f3a,Math.cos(a)*r,.47,Math.sin(a)*r,10);lotusG.add(p);
+ if(i%3===0){const f=cone(.28,.45,0xf29bb5,p.position.x,.72,p.position.z,6);lotusG.add(f)}}
+// Đảo và đình làng
+const isl=cyl(5.6,6,.8,0x9a8f7a,0,.4,0,24);scene.add(isl);
+const dinh=new THREE.Group();scene.add(dinh);
+dinh.add(box(7,.5,5.2,0x7a6a55,0,1.05,0));
+for(const x of [-3,-1,1,3])for(const z of [-2.1,2.1])dinh.add(cyl(.18,.2,2.6,0x8b2c1f,x,2.6,z));
+const roof1=cone(5.4,2.2,0x6b2a1a,0,4.9,0,4);roof1.rotation.y=Math.PI/4;roof1.scale.set(1,1,.72);dinh.add(roof1);
+const roof2=cone(3.4,1.6,0x6b2a1a,0,6.3,0,4);roof2.rotation.y=Math.PI/4;roof2.scale.set(1,1,.72);dinh.add(roof2);
+for(const [x,z] of [[-3.9,-2.8],[3.9,-2.8],[-3.9,2.8],[3.9,2.8]]){const k=cone(.25,1.1,0x6b2a1a,x,4.2,z,5);k.rotation.z=x>0?-.6:.6;dinh.add(k)}
+dinh.add(glow(.35,0xffc04d,0,6.95,0));col(0,0,4.2);
+// Cầu đá (hiện khi đủ 9 huy hiệu)
+const bridge=new THREE.Group();scene.add(bridge);
+for(let i=0;i<8;i++){const z=5.4+i;bridge.add(box(3.2,.3,1.02,0xa79c88,0,.75+Math.sin(i/7*Math.PI)*.6,z))}
+bridge.add(box(.2,.6,8,0x8f8473,-1.55,1.4,9));bridge.add(box(.2,.6,8,0x8f8473,1.55,1.4,9));
+bridge.visible=false;
+// Hoa đăng
+const hoadang=[];for(let i=0;i<22;i++){const a=Math.random()*Math.PI*2,r=7+Math.random()*5;const g=new THREE.Group();g.add(cone(.35,.3,0xf29bb5,0,0,0,6));g.add(glow(.12,0xffd26a,0,.2,0));g.position.set(Math.cos(a)*r,.6,Math.sin(a)*r);g.visible=false;g.userData={a,r,s:.02+Math.random()*.03};scene.add(g);hoadang.push(g)}
 
-        // 4. THUẬT TOÁN ĐIỀU HƯỚNG THÔNG MINH
-        function changeLesson(step) {
-            const data = (currentGrade === "10") ? data10 : (currentGrade === "11") ? data11 : data12;
-            const lesson = data[currentIndex];
-            
-            let maxSlide = 1;
-            if (lesson.blocks && Array.isArray(lesson.blocks)) {
-                lesson.blocks.forEach(b => { if(b.slide > maxSlide) maxSlide = b.slide; });
-            }
+// Núi xa và mây
+for(let i=0;i<22;i++){const a=i/22*Math.PI*2+Math.random()*.2,r=120+Math.random()*25;const m=cone(14+Math.random()*12,30+Math.random()*30,0x6f8f8a,Math.cos(a)*r,10,Math.sin(a)*r,6);m.castShadow=false;scene.add(m)}
+const clouds=[];for(let i=0;i<12;i++){const g=new THREE.Group();for(let k=0;k<4;k++)g.add(sph(2.2+Math.random()*1.6,0xfffaf0,k*2.4,Math.random(),Math.random()*1.5,0));g.position.set((Math.random()-.5)*160,30+Math.random()*12,(Math.random()-.5)*160);g.children.forEach(c=>c.castShadow=false);scene.add(g);clouds.push(g)}
+// Đàn cò
+const birds=[];for(let i=0;i<7;i++){const g=new THREE.Group();g.add(box(.8,.18,.25,0xffffff));const w1=box(1.4,.05,.4,0xffffff,0,.08,0);g.add(w1);g.userData={a:Math.random()*6,r:20+Math.random()*25,h:14+Math.random()*6,s:.12+Math.random()*.08,w:w1};scene.add(g);birds.push(g)}
 
-            if (step === 1) { // BẤM TIẾP THEO
-                if (currentSlide < maxSlide) {
-                    showLesson(currentIndex, currentSlide + 1); 
-                } else if (currentIndex < data.length - 1) {
-                    showLesson(currentIndex + 1, 1);           
-                }
-            } else if (step === -1) { // BẤM QUAY LẠI (ĐÃ SỬA LỖI TOÁN HỌC - CŨ)
-                if (currentSlide > 1) {
-                    showLesson(currentIndex, currentSlide - 1); 
-                } else if (currentIndex > 0) {
-                    const prevLesson = data[currentIndex - 1];
-                    let prevMaxSlide = 1;
-                    if (prevLesson.blocks && Array.isArray(prevLesson.blocks)) {
-                        prevLesson.blocks.forEach(b => { if(b.slide > prevMaxSlide) prevMaxSlide = b.slide; });
-                    }
-                    showLesson(currentIndex - 1, prevMaxSlide);
-                }
-            }
-        }
+// ---- Nhân vật dựng từ khối ----
+function person(o){
+ const g=new THREE.Group(),P={};
+ const sk=o.skin||0xf0c9a0;
+ if(o.dress){g.add(cyl(.32,.46,1.3,o.shirt,0,.85,0,10));P.ll=box(.16,.3,.16,0x2b1d12,-.12,.15,0);P.lr=box(.16,.3,.16,0x2b1d12,.12,.15,0);g.add(P.ll,P.lr)}
+ else{P.ll=box(.2,.8,.22,o.pants,-.14,.4,0);P.lr=box(.2,.8,.22,o.pants,.14,.4,0);g.add(P.ll,P.lr)}
+ g.add(cyl(.3,.34,.78,o.shirt,0,1.17,0,10));
+ P.al=box(.15,.66,.15,o.shirt,-.43,1.15,0);P.ar=box(.15,.66,.15,o.shirt,.43,1.15,0);g.add(P.al,P.ar);
+ g.add(sph(.3,sk,0,1.82,0,1));
+ const hr=sph(.31,o.hair||0x1b130d,0,1.9,-.04,1);hr.scale.set(1,.85,1);g.add(hr);
+ if(o.hat==='non')g.add(cone(.62,.42,0xe8d39a,0,2.22,0,12));
+ if(o.hat==='quai'){g.add(cyl(.62,.62,.06,0x3b2a1a,0,2.06,0,14));g.add(cyl(.32,.34,.2,0x3b2a1a,0,2.16,0,10))}
+ if(o.hat==='bun')g.add(box(.1,.6,.1,o.hair||0x1b130d,0,1.5,-.3));
+ if(o.hat==='tc'){g.add(cyl(.33,.33,.22,0xc23b4a,0,2.07,0,10));g.add(cyl(.34,.34,.05,0xe3a72f,0,2.07,0,10))}
+ if(o.hat==='khan'){const k=cyl(.33,.33,.12,0x1f1a16,0,1.55,0,10);g.add(k)}
+ if(o.scarf)g.add(cone(.14,.3,o.scarf,0,1.38,.3,3));
+ if(o.pack)g.add(box(.42,.5,.22,0xb3261e,0,1.2,-.38));
+ if(o.hatColor)g.add(cone(.5,.5,o.hatColor,0,2.25,0,10));
+ g.userData.P=P;return g;
+}
 
-        // 5. CHẾ ĐỘ TRÌNH CHIẾU (PRESENTATION MODE)
-        function togglePresentation() {
-            const isPres = document.body.classList.toggle('presentation-mode');
-            const btn = document.querySelector('.btn-toggle-pres');
-            btn.innerHTML = isPres ? '<i class="fas fa-times"></i> THOÁT X' : '<i class="fas fa-expand"></i> TRÌNH CHIẾU';
-            btn.classList.toggle('exit-mode', isPres);
-            if(isPres) document.getElementById('main-view').scrollTop = 0;
-        }
+// ---- Gian hàng ----
+let SIGN_FONT='bold 40px "Be Vietnam Pro", sans-serif';
+function signTex(a,b){const c=document.createElement('canvas');c.width=512;c.height=192;const x=c.getContext('2d');
+ x.fillStyle='#b3261e';x.fillRect(0,0,512,192);x.strokeStyle='#e3a72f';x.lineWidth=10;x.strokeRect(10,10,492,172);
+ x.fillStyle='#fff3e0';x.textAlign='center';x.font='bold 46px "Be Vietnam Pro", sans-serif';x.fillText(a,256,80);x.font='600 32px "Be Vietnam Pro", sans-serif';x.fillText(b,256,140);
+ const t=new THREE.CanvasTexture(c);return t}
+function stall(i){
+ const g=new THREE.Group(),b=B[i];
+ g.add(box(5.6,.3,3.4,0x8a6a45,0,.15,0));
+ for(const x of [-2.5,2.5])for(const z of [-1.4,1.4])g.add(cyl(.12,.14,2.8,0x5a3a22,x,1.6,z));
+ g.add(box(5,1,.8,0x9c7a4f,0,.8,1.1));g.add(box(5.2,.12,1,b.col,0,1.36,1.1));
+ const rf=cone(4.4,1.6,0x8b2c1f,0,3.75,0,4);rf.rotation.y=Math.PI/4;rf.scale.set(1,1,.62);g.add(rf);
+ for(const x of [-3,3]){const k=cone(.18,.9,0x8b2c1f,x,3.25,1.9,5);k.rotation.z=x>0?-.7:.7;g.add(k);const k2=k.clone();k2.position.z=-1.9;g.add(k2)}
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.2),new THREE.MeshBasicMaterial({map:signTex('Gian '+(i+1),b.zone)}));sg.position.set(0,2.9,1.62);g.add(sg);
+ const lan=glow(.35,0x888888,-2.5,2.6,1.7);g.add(lan);g.userData.lan=lan;
+ const lan2=glow(.35,0x888888,2.5,2.6,1.7);g.add(lan2);g.userData.lan2=lan2;
+ const bd=new THREE.Group();const coin=cyl(.8,.8,.15,0xe3a72f,0,0,0,20);coin.rotation.x=Math.PI/2;bd.add(coin);const inner=cyl(.58,.58,.17,b.col,0,0,0,20);inner.rotation.x=Math.PI/2;bd.add(inner);
+ bd.position.set(0,5.6,0);bd.visible=false;g.add(bd);g.userData.badge=bd;g.userData.coin=coin;
+ return g;
+}
+// ---- Cây cối, đạo cụ cảnh ----
+const tree=(x,z,c,s)=>{const g=new THREE.Group();g.add(cyl(.25*s,.35*s,3*s,0x6b4a2b,0,1.5*s,0));g.add(sph(1.8*s,c,0,3.6*s,0));g.add(sph(1.3*s,c,1*s,3.1*s,.4*s));g.position.set(x,0,z);return g};
+function banyan(x,z){const g=new THREE.Group();g.add(cyl(.9,1.4,5,0x5e4630,0,2.5,0));for(const [a,b,c,r] of [[0,6,0,3.6],[2.6,5.3,1,2.8],[-2.6,5.5,-.6,3],[.8,5,-2.4,2.7],[-1,5.2,2.4,2.6]])g.add(sph(r,0x2f6b34,a,b,c));for(let i=0;i<8;i++){const a=i/8*6.28;g.add(cyl(.05,.05,2.5,0x5e4630,Math.cos(a)*2.4,3.3,Math.sin(a)*2.4,4))}g.position.set(x,0,z);col(x,z,1.6);return g}
+function phuong(x,z){const g=new THREE.Group();g.add(cyl(.3,.45,3.4,0x5e4630,0,1.7,0));for(const [a,c] of [[0,0],[1.6,.6],[-1.5,.4],[.4,-1.6],[-.5,1.6]]){const s=sph(1.8,0xd8352a,a,3.9,c);s.scale.y=.55;g.add(s)}g.position.set(x,0,z);col(x,z,.8);return g}
+const ZONE=[
+ g=>{g.add(phuong(-5,-5));g.add(phuong(5,-6));g.add(box(.9,1.2,.9,0x8a5a2b,-6,.6,-1));const dr=cyl(.55,.55,.9,0xb3261e,-6,1.6,-1,14);dr.rotation.z=Math.PI/2;g.add(dr);for(const x of [-2,0,2])g.add(box(1.6,.4,.5,0x9a948a,x,.3,-6))},
+ g=>{for(let r=0;r<3;r++){const h=sph(4.5,0x4e9a44,-6+r*6,-1.5,-9-r*1.5,1);h.scale.y=.7;g.add(h);for(let k=0;k<7;k++)g.add(sph(.45,0x2f7a2f,-8.5+r*6+k*.8,1.3+Math.sin(k)*.2,-8-r*1.5+(k%2)*.6,0))}g.add(tree(7,-5,0x5aa04a,.8))},
+ g=>{for(const x of [-5,5]){const h=box(3.4,2.6,3,0xe2b04a,x,1.3,-5);g.add(h);const r=cone(2.8,1.4,0x6b2a1a,x,3.3,-5,4);r.rotation.y=Math.PI/4;g.add(r)}const cs=[0xd8352a,0xe3a72f,0x2a5d8f,0x3f8f3a,0xc23b4a];for(let i=0;i<10;i++){g.add(glow(.32,cs[i%5],-4.5+i,3.1+Math.sin(i)*.2,-2.6))}g.add(box(10,.04,.04,0x2b1d12,0,3.4,-2.6))},
+ g=>{const h=box(7,2.6,4,0x7a4f2a,0,1.4,-6);g.add(h);const r=cone(5.6,2.2,0x3d2a1f,0,3.8,-6,4);r.rotation.y=Math.PI/4;r.scale.set(1,1,.7);g.add(r);g.add(box(1.8,.1,1.8,0x5e3a1f,3.6,.8,-1.6));g.add(cyl(.9,.9,.1,0xc79c5a,3.6,.9,-1.6,14));for(const [a,c] of [[0xd8352a,0],[0xf4f1ea,1],[0x3f8f3a,2]])g.add(cyl(.18,.14,.12,a,3.2+c*.4,1,-1.6));g.add(tree(-6,-3,0x5aa04a,.9))},
+ g=>{for(const [x,z,c] of [[-5,-4,0xd8352a],[5,-4,0x2a5d8f],[0,-8,0xe3a72f]]){g.add(cyl(.06,.06,2.6,0x5a3a22,x,1.3,z));g.add(cone(1.8,.7,c,x,2.7,z,10))}for(let i=0;i<8;i++)g.add(cyl(.4,.3,.45,0xc79c5a,-5+(i%4)*.9,.25,-2.5-Math.floor(i/4)*1.2,10));const pole=box(2.4,.08,.08,0x8a5a2b,5,1.3,-1.5);g.add(pole);for(const x of [3.9,6.1])g.add(cyl(.35,.25,.35,0xc79c5a,x,.6,-1.5,10))},
+ g=>{const cs=[0xd9b74a,0xc9a227,0x9fbf4a,0xd9b74a,0xc9a227];for(let k=0;k<5;k++){const t=box(14-k*1.8,.9,2,cs[k],0,.45+k*.9,-4-k*1.9);g.add(t)}g.add(tree(7,-3,0x4e9a44,.8));const hut=box(2,1.4,2,0x8a6a45,-6,.7,-4);g.add(hut);g.add(cone(1.8,1.2,0xc9a227,-6,2,-4,4))},
+ g=>{const w=mesh(new THREE.CircleGeometry(7,20),new THREE.MeshLambertMaterial({color:0x5a9e8a,flatShading:true}),0,.06,-8,false);w.rotation.x=-Math.PI/2;g.add(w);for(let i=0;i<14;i++){const a=i/14*6.28,r=5+Math.random()*2.5;const x=Math.cos(a)*r,z=-8+Math.sin(a)*r;g.add(cyl(.08,.12,4,0xcfc6b3,x,2,z,5));g.add(sph(.9,0x8fbf5a,x,4.2,z,0))}const xu=box(.9,.3,3.2,0x6b4a2b,1,.25,-6);xu.rotation.y=.4;g.add(xu)},
+ g=>{const kiln=sph(2.4,0xb2573a,-5,0,-6,1);kiln.scale.y=1;g.add(kiln);g.add(cyl(.4,.5,2,0x7a3a22,-5,3,-6));const pts=[];for(let i=0;i<=10;i++){const t=i/10;pts.push(new THREE.Vector2(.25+Math.sin(t*Math.PI)*.45+(t>.85?.12:0),t*1.4))}const lg=new THREE.LatheGeometry(pts,12);for(let i=0;i<6;i++){g.add(mesh(lg,[0x2a5d8f,0xb2573a,0xe9e1d0][i%3],-1+i*.9,0,-3.5))}const ws=box(3.2,2.2,2.6,0x8b9aa8,5,1.1,-6);g.add(ws);const arm=box(.25,1.6,.25,0xe3a72f,5,2.9,-4.6);arm.rotation.z=.5;g.add(arm)},
+ g=>{const w=mesh(new THREE.CircleGeometry(9,24),new THREE.MeshLambertMaterial({color:0x3f8fb0,flatShading:true}),0,.06,-9,false);w.rotation.x=-Math.PI/2;g.add(w);for(const [x,z,h] of [[-5,-12,7],[4,-14,9],[7,-9,5]]){const k=cone(2.2,h,0x6f8f6a,x,h/2,z,6);g.add(k)}const lh=new THREE.Group();lh.add(cyl(.9,1.2,7,0xf4f1ea,0,3.5,0,10));for(const y of [1.5,3.5,5.5])lh.add(cyl(1.02,1.12,.7,0xb3261e,0,y,0,10));lh.add(glow(.7,0xffd26a,0,7.5,0));lh.add(cone(1.1,1,0xb3261e,0,8.4,0,10));lh.position.set(-6,0,-4);g.add(lh);const sail=new THREE.Group();sail.add(box(1.2,.5,4,0x6b4a2b,0,.4,0));const s=box(.1,3,2.2,0xb2573a,0,2.2,0);sail.add(s);sail.position.set(2,0,-7);sail.rotation.y=.6;g.add(sail)}
+];
 
-        // Điều khiển chuyển Slide bằng phím mũi tên Trái/Phải
-        document.addEventListener('keydown', (e) => {
-            if (localStorage.getItem('is_auth') !== 'true') return;
-            if (e.key === 'ArrowRight') { changeLesson(1); }
-            if (e.key === 'ArrowLeft') { changeLesson(-1); }
-        });
+// Đặt gian hàng quanh hồ
+const BOOTHS=[];
+const ANG=i=>Math.PI/2+(i+1)*Math.PI*2/10;
+const NPCLOOK=[{shirt:0xf4f1ea,hair:0x1b130d,dress:1,hat:'bun'},{shirt:0x4a6b3a,pants:0x3b2a1a,hat:'non'},{shirt:0x2a5d8f,pants:0x2b1d12,hat:'none',hair:0x9a9a9a},{shirt:0x5a3a7a,dress:1,hair:0xbfbfbf,hat:'bun'},{shirt:0x3a8f4f,pants:0x2b2b33,hat:'none',scarf:0xd33},{shirt:0x2a2340,dress:1,hat:'tc'},{shirt:0x4f6b3a,pants:0x4f6b3a,hatColor:0x4f6b3a},{shirt:0x8b9aa8,pants:0x2b2b33,hat:'none',hatColor:0xe3a72f},{shirt:0x2a5d8f,pants:0x2b1d12,hat:'non',hair:0xbfbfbf}];
+for(let i=0;i<9;i++){
+ const a=ANG(i),x=Math.cos(a)*31.5,z=Math.sin(a)*31.5;
+ const g=new THREE.Group();g.position.set(x,0,z);g.lookAt(0,0,0);
+ const s=stall(i);g.add(s);ZONE[i](g);
+ const n=person(Object.assign({skin:0xe8bb90,pants:0x2b1d12},NPCLOOK[i]));n.position.set(3.4,.3,1.6);g.add(n);
+ scene.add(g);col(x,z,2.8);
+ BOOTHS.push({g,s,n,x,z,front:new THREE.Vector3(Math.cos(a)*27.5,0,Math.sin(a)*27.5)});
+}
+// Cây rải rác ngoài vòng
+for(let i=0;i<10;i++){const a=ANG(i)-Math.PI/10,r=33+Math.random()*6;if(i===9)continue;const t=tree(Math.cos(a)*r,Math.sin(a)*r,[0x4e9a44,0x5aa04a,0x3f8f3a][i%3],.9+Math.random()*.4);scene.add(t);col(t.position.x,t.position.z,.6)}
+for(let i=0;i<16;i++){const a=Math.random()*6.28,r=17+Math.random()*3.5;const b=sph(.7+Math.random()*.4,0x4f9a44,Math.cos(a)*r,.5,Math.sin(a)*r,0);scene.add(b)}
+// Cổng làng + cây đa + giếng + Ông Đồ
+const gate=new THREE.Group();gate.position.set(0,0,38);scene.add(gate);
+for(const x of [-3,3]){gate.add(box(1.4,4.6,1.4,0xa58c6a,x,2.3,0));gate.add(cone(1.1,.9,0x6b2a1a,x,5,0,4));col(x,38,1)}
+gate.add(box(7.4,1,1,0x9a8264,0,4.1,0));const gr=cone(4.8,1.5,0x6b2a1a,0,5.2,0,4);gr.rotation.y=Math.PI/4;gr.scale.set(1,1,.32);gate.add(gr);
+const gs=new THREE.Mesh(new THREE.PlaneGeometry(4.6,.9),new THREE.MeshBasicMaterial({map:signTex('Làng Trải Nghiệm','Hành trình trưởng thành 12')}));gs.position.set(0,4.1,-.52);gs.rotation.y=Math.PI;gate.add(gs);
+const gs2=gs.clone();gs2.position.z=.52;gs2.rotation.y=0;gate.add(gs2);
+scene.add(banyan(-8,40));
+const well=new THREE.Group();well.add(cyl(1,1.1,1,0x9a948a,0,.5,0,12));well.add(cyl(.85,.85,.05,0x3f6b8a,0,1.0,0,12));well.position.set(7,0,36);scene.add(well);col(7,36,1.2);
+const odo=person({shirt:0x3b3b5a,pants:0x3b3b5a,dress:1,hat:'quai',hair:0xdddddd,skin:0xe8bb90});odo.position.set(4.2,0,40.5);odo.rotation.y=-Math.PI/2;scene.add(odo);
+scene.add(box(1.4,.7,.9,0x7a4f2a,3.2,.35,40.5));col(3.6,40.5,1.1);
 
-        window.onload = () => { if(localStorage.getItem('is_auth') === 'true') initApp(); }
-    </script>
+// Người chơi
+let player=null;
+const pos=new THREE.Vector3(0,0,44),vel=new THREE.Vector3();let yaw=Math.PI,face=Math.PI,walkT=0;
+
+/* ================= ĐIỀU KHIỂN ================= */
+const keys={};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;keys[e.key.toLowerCase()]=true;
+ if(e.key==='e'||e.key==='E'||e.key===' '){if(!uiOpen()&&$('prompt').style.display==='block'){e.preventDefault();$('bAct').click()}}
+ if((e.key==='b'||e.key==='B')&&player&&!$('panel').style.display.includes('flex'))toggleBook();
+ if(e.key==='Escape'){closeAll()}
+ if(quiz&&!quiz.answered&&/^[1-4]$/.test(e.key))answer(+e.key-1);
+});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,id:e.pointerId};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){yaw-=(e.clientX-drag.x)*.006;drag.x=e.clientX}});
+cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
+const joy=$('joy'),knob=joy.firstElementChild;let jv={x:0,y:0},jid=null;
+if(matchMedia('(pointer:coarse)').matches)joy.dataset.on='1';
+joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid);jmove(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e)});
+const jend=()=>{jid=null;jv={x:0,y:0};knob.style.transform=''};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
+function jmove(e){const r=joy.getBoundingClientRect();let dx=e.clientX-r.left-60,dy=e.clientY-r.top-60;const d=Math.hypot(dx,dy),m=42;if(d>m){dx*=m/d;dy*=m/d}jv={x:dx/m,y:dy/m};knob.style.transform=`translate(${dx}px,${dy}px)`}
+
+/* ================= GIAO DIỆN ================= */
+const uiOpen=()=>['panel','book','endscr','pick','intro'].some(id=>$(id).style.display==='flex');
+function closeAll(){if(quiz&&!quiz.finished)return;$('panel').style.display='none';$('book').style.display='none';stopTimer()}
+let toastT=0;function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>$('toast').style.display='none',3200)}
+function refreshHUD(){
+ $('who').innerHTML='';const b=document.createElement('b');b.textContent=S.name;$('who').append(b,document.createTextNode(' · '+(S.cls||'lớp ?')+' · '+badges()+'/9 huy hiệu'));
+ const d=document.createElement('div');d.className='bdgs';d.innerHTML=S.best.map((v,i)=>`<i class="${tier(i)}" title="Gian ${i+1}"></i>`).join('');$('who').append(d);
+ BOOTHS.forEach((bt,i)=>{const open=i===0||S.visited[i-1];const c=tier(i)?0xffc04d:open?0xd8352a:0x777777;for(const l of [bt.s.userData.lan,bt.s.userData.lan2]){l.material.color.setHex(c);l.material.emissive.setHex(c)}
+  bt.s.userData.badge.visible=!!tier(i);bt.s.userData.coin.material=M(tier(i)==='g'?0xe3a72f:0xc9ced6)});
+ bridge.visible=badges()===9;
+ setPhase(S.done?3:badges()>=7?2:badges()>=4?1:0);
+}
+$('bSnd').onclick=()=>{sndOn=!sndOn;$('bSnd').textContent='Nhạc: '+(sndOn?'bật':'tắt');if(sndOn)ac()};
+$('bHelp').onclick=()=>showHelp();
+$('bBook').onclick=()=>toggleBook();
+function showHelp(){
+ openPanel(`<div class="ph"><span class="seal">Đồ</span><div><h3>Hướng dẫn</h3><small>Ông Đồ ở cổng làng</small></div></div>
+ <ul class="req"><li><b>Di chuyển:</b> phím W A S D hoặc mũi tên; trên điện thoại dùng cần điều khiển góc trái.</li>
+ <li><b>Xoay góc nhìn:</b> kéo chuột hoặc vuốt trên màn hình.</li><li><b>Nói chuyện:</b> đến gần gian hàng, nhấn E hoặc chạm nút đỏ.</li>
+ <li>Đi vòng quanh hồ sen theo thứ tự Gian 1 → Gian 9. Gian sau sáng đèn khi con đã ghé gian trước.</li>
+ <li>Mỗi thử thách có 6 câu, mỗi câu 45 giây. Đúng từ 4 câu trở lên là đạt huy hiệu (6/6 được huy hiệu vàng).</li>
+ <li>Đủ 9 huy hiệu, cây cầu đá ra đình làng sẽ hiện ra. Hãy đến đình dự Lễ Trưởng thành.</li></ul>
+ <div class="acts"><button class="pri" data-x="close">Đã hiểu</button></div>`)}
+function openPanel(h){$('pbody').innerHTML=h;$('panel').style.display='flex';const f=$('pbody').querySelector('button.pri');if(f)f.focus()}
+$('pbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset.x;
+ if(x==='close'){quiz=null;closeAll();refreshHUD()}
+ if(x==='start')startQuiz(+b.dataset.i);
+ if(x==='next')nextQ();
+ if(x==='retry')startQuiz(quiz.i);
+ if(x==='opt'&&quiz&&!quiz.answered)answer(+b.dataset.k);
+ if(x==='cert')showCert(+b.dataset.i);
+});
+
+/* ---- Gian hàng: mở, câu hỏi ---- */
+function openBooth(i){
+ const b=B[i];S.visited[i]=true;save();refreshHUD();
+ const t=tier(i);
+ openPanel(`<div class="ph"><span class="seal">${i+1}</span><div><h3>${b.t}</h3><small>${b.zone} · Chủ đề ${i+1}: ${b.topic}</small></div></div>
+ <div class="speech"><div><b>${b.npc}:</b> "${b.hi}"</div></div>
+ <b>Yêu cầu cần đạt</b><ul class="req">${b.req.map(r=>`<li>${r}</li>`).join('')}</ul>
+ ${t?`<p>Con đã có huy hiệu <b>${b.badge}</b> (cao nhất ${S.best[i]}/6). Có thể chơi lại để đạt 6/6.</p>`:''}
+ <div class="acts"><button data-x="close">Để sau</button>${t?`<button data-x="cert" data-i="${i}">Xem giấy chứng nhận</button>`:''}<button class="pri" data-x="start" data-i="${i}">Bắt đầu thử thách</button></div>`);
+}
+let quiz=null,timer=0,tLeft=45;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function startQuiz(i){
+ const qs=shuf(B[i].q.slice()).slice(0,6).map(q=>{const o=shuf([0,1,2,3]);return{q:q[0],opts:o.map(k=>q[1+k]),ok:o.indexOf(0),e:q[5]}});
+ quiz={i,qs,n:0,res:[],answered:false,finished:false};S.tries[i]++;save();showQ();
+}
+function showQ(){
+ const z=quiz,q=z.qs[z.n];z.answered=false;
+ openPanel(`<div class="qmeta"><span>${B[z.i].t} · Câu ${z.n+1}/6</span><span class="dots">${z.qs.map((_,k)=>`<i class="${k<z.n?(z.res[k]?'ok':'no'):k===z.n?'cur':''}"></i>`).join('')}</span></div>
+ <div class="tbar"><i id="tb"></i></div><p class="q">${q.q}</p>
+ <div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-x="opt" data-k="${k}"><b>${'ABCD'[k]}</b><span>${o}</span></button>`).join('')}</div><div id="fbx"></div>`);
+ $('pbody').querySelector('.opt').focus();
+ tLeft=45;stopTimer();const t0=performance.now();
+ timer=setInterval(()=>{tLeft=45-(performance.now()-t0)/1000;const tb=$('tb');if(tb)tb.style.width=Math.max(0,tLeft/45*100)+'%';if(tLeft<=0){stopTimer();answer(-1)}},200);
+}
+function stopTimer(){clearInterval(timer);timer=0}
+function answer(k){
+ const z=quiz,q=z.qs[z.n];if(z.answered)return;z.answered=true;stopTimer();
+ const ok=k===q.ok;z.res.push(ok);ok?chime():thud();
+ const bs=[...$('pbody').querySelectorAll('.opt')];bs.forEach((b,j)=>{b.disabled=true;if(j===q.ok)b.classList.add('ok');else if(j===k)b.classList.add('no')});
+ $('fbx').innerHTML=`<div class="fb ${ok?'':'bad'}"><b>${ok?'Chính xác!':k<0?'Hết giờ rồi.':'Chưa đúng.'}</b> ${ok?'':'Đáp án đúng: '+'ABCD'[q.ok]+'. '}${q.e}</div><div class="acts"><button class="pri" data-x="next">${z.n<5?'Câu tiếp':'Xem kết quả'}</button></div>`;
+ $('fbx').querySelector('button').focus();
+}
+function nextQ(){const z=quiz;if(z.n<5){z.n++;showQ()}else finishQuiz()}
+function finishQuiz(){
+ const z=quiz,i=z.i,sc=z.res.filter(Boolean).length,pass=sc>=4;z.finished=true;
+ const had=tier(i);if(sc>S.best[i]){S.best[i]=sc;if(pass)S.date[i]=today()}save();refreshHUD();
+ const t=sc>=6?'g':pass?'s':'';
+ if(pass)fanfare();
+ const b=B[i];
+ openPanel(`<div class="res">${pass?badgeSVG(i,t):badgeSVG(i,'')}
+ <div class="big">${pass?(t==='g'?'Xuất sắc!':'Hoàn thành!'):'Chưa đạt'}</div>
+ <p>Con trả lời đúng <b>${sc}/6</b> câu (${Math.round(sc/6*100)}%).</p>
+ <p>${pass?`${b.npc}: "Đây là huy hiệu <b>${b.badge}</b>${t==='g'?' viền vàng':''} của con. ${i<8?'Gian '+(i+2)+' đã sáng đèn, con đi tiếp nhé!':'Con đã đi hết chín gian rồi!'}"`:`${b.npc}: "Cần đúng từ 4 câu trở lên. Xem lại giải thích rồi thử lần nữa nhé, bộ câu hỏi sẽ khác."`}</p>
+ ${!pass||sc<6?`<ul class="req" style="text-align:left">${z.qs.map((q,k)=>z.res[k]?'':`<li>${q.q}: <b>${q.opts[q.ok]}</b></li>`).join('')}</ul>`:''}
+ </div><div class="acts"><button data-x="retry">Chơi lại</button>${pass?`<button data-x="cert" data-i="${i}">Giấy chứng nhận</button>`:''}<button class="pri" data-x="close">Về làng</button></div>`);
+ if(pass&&!had)toast('Nhận huy hiệu '+b.badge+'! ('+badges()+'/9)');
+ if(badges()===9&&!had)setTimeout(()=>toast('Cây cầu đá ra đình làng đã hiện ra giữa hồ sen!'),3400);
+}
+
+/* ---- Sổ huy hiệu, giấy chứng nhận ---- */
+function toggleBook(){
+ if($('book').style.display==='flex'){$('book').style.display='none';return}
+ $('bbody').innerHTML=`<div class="ph"><span class="seal">Sổ</span><div><h2>Sổ huy hiệu</h2><small></small></div></div>
+ <div class="grid9">${B.map((b,i)=>`<div class="bc">${badgeSVG(i,tier(i))}<b>${b.badge}</b><span>Gian ${i+1} · ${tier(i)?'Đạt '+S.best[i]+'/6 · '+S.date[i]:'Chưa đạt'}<br>Số lần thử: ${S.tries[i]}</span></div>`).join('')}</div>
+ ${S.msg?`<p><b>Lời nhắn cho mình 5 năm sau:</b> <span id="msgv"></span></p>`:''}
+ <div class="acts"><button id="bReset">Chơi lại từ đầu</button><button class="pri" id="bBookX">Đóng</button></div>`;
+ $('bbody').querySelector('small').textContent=S.name+' · '+(S.cls||'')+' · '+badges()+'/9 huy hiệu';
+ if(S.msg)$('msgv').textContent=S.msg;
+ $('book').style.display='flex';$('bBookX').focus();
+ $('bBookX').onclick=()=>$('book').style.display='none';
+ $('bReset').onclick=e=>{if(e.target.dataset.sure){S.visited=Array(9).fill(false);S.best=Array(9).fill(0);S.tries=Array(9).fill(0);S.date=Array(9).fill('');S.msg='';S.done=false;save();refreshHUD();$('book').style.display='none';pos.set(0,0,44);toast('Đã xóa tiến độ. Bắt đầu lại từ cổng làng.')}else{e.target.dataset.sure=1;e.target.textContent='Bấm lần nữa để xóa hết'}};
+}
+function showCert(i){
+ const b=B[i];quiz=null;
+ openPanel(`<div class="cert">${badgeSVG(i,tier(i))}<h3>Giấy chứng nhận</h3><p>Làng Trải Nghiệm chứng nhận</p><div class="nm" id="cn"></div><p id="cc"></p>
+ <p>đã hoàn thành <b>Gian ${i+1}: ${b.t}</b><br>Chủ đề: ${b.topic}<br>Kết quả cao nhất: ${S.best[i]}/6 câu · Ngày ${S.date[i]||today()}</p>
+ <p style="font-size:14px;color:var(--muted)">Chụp màn hình để lưu và gửi cho thầy cô.</p></div>
+ <div class="acts"><button class="pri" data-x="close">Đóng</button></div>`);
+ $('cn').textContent=S.name;$('cc').textContent=S.cls?'Lớp '+S.cls:'';
+}
+
+/* ---- Lễ Trưởng thành ---- */
+let ceremonyShown=false;
+function ceremony(){
+ ceremonyShown=true;S.done=true;save();setPhase(3);hoadang.forEach(h=>h.visible=true);fanfare();setTimeout(fanfare,1200);
+ $('ebody').innerHTML=`<div class="res"><span class="seal" style="width:70px;height:70px;font-size:28px">12</span><div class="big">Lễ Trưởng thành</div>
+ <p>Ông Đồ: "Chín gian hàng, chín bài học. Con đã đi trọn một vòng làng. Ông trao con <b>Bằng Trưởng thành</b>."</p></div>
+ <div class="cert"><h3>Bằng Trưởng thành</h3><div class="nm" id="en"></div><p id="ec"></p><p>đã nhận đủ 9 huy hiệu Hoạt động trải nghiệm, hướng nghiệp 12 · Ngày ${today()}</p>
+ <div class="bdgs" style="justify-content:center">${S.best.map((v,i)=>`<i class="${tier(i)}"></i>`).join('')}</div></div>
+ <label style="display:block;margin-top:14px;font-weight:600">Viết một lời nhắn cho chính con 5 năm sau<textarea id="msgIn" maxlength="400" placeholder="Năm 2031, mình mong rằng…"></textarea></label>
+ <div class="acts"><button class="pri" id="bMsg">Lưu lời nhắn và ngắm hoa đăng</button></div>`;
+ $('en').textContent=S.name;$('ec').textContent=S.cls?'Lớp '+S.cls:'';$('msgIn').value=S.msg||'';
+ $('endscr').style.display='flex';
+ $('bMsg').onclick=()=>{S.msg=$('msgIn').value.trim();save();$('endscr').style.display='none';refreshHUD();toast('Lời nhắn đã được cất vào Sổ huy hiệu. Chúc mừng con!')};
+}
+
+/* ================= NGÀY ĐÊM ================= */
+const PH=[{sky:0xf6d7b0,sun:0xffe2b8,si:.9,hi:.75,g:.15},{sky:0x9fd3ee,sun:0xffffff,si:1,hi:.8,g:.2},{sky:0xf0a46e,sun:0xff9a5a,si:.7,hi:.6,g:.9},{sky:0x1d2b4f,sun:0x8fa6d8,si:.3,hi:.35,g:1.4}];
+let ph=PH[0];const skyC=new THREE.Color(PH[0].sky),sunC=new THREE.Color(PH[0].sun);let si=.9,hI=.75,gI=.15;
+function setPhase(k){ph=PH[k]}
+
+/* ================= VÒNG LẶP ================= */
+let near=-2,last=performance.now();
+function canGo(x,z){const r=Math.hypot(x,z);if(r>46)return false;if(r<13.6){if(!bridge.visible||z<0||Math.abs(x)>1.4||r<5.4)return false}
+ for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r+.4)return false}return true}
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+ // màu trời
+ skyC.lerp(new THREE.Color(ph.sky),dt*.8);sunC.lerp(new THREE.Color(ph.sun),dt*.8);si+=(ph.si-si)*dt;hI+=(ph.hi-hI)*dt;gI+=(ph.g-gI)*dt;
+ scene.background=skyC;scene.fog.color.copy(skyC);sun.color.copy(sunC);sun.intensity=si;hemi.intensity=hI;glows.forEach(m=>m.material.emissiveIntensity=gI);
+ if(player&&!uiOpen()){
+  let f=0,s=0;if(keys.w||keys.arrowup)f+=1;if(keys.s||keys.arrowdown)f-=1;if(keys.a||keys.arrowleft)s-=1;if(keys.d||keys.arrowright)s+=1;
+  if(jid!==null){f-=jv.y;s+=jv.x}
+  const m=Math.hypot(f,s);
+  if(m>.05){const k=Math.min(1,m)/m;f*=k;s*=k;
+   const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
+   const vx=(fx*f+rx*s)*8.5,vz=(fz*f+rz*s)*8.5;
+   const nx=pos.x+vx*dt,nz=pos.z+vz*dt;
+   if(canGo(nx,nz)){pos.x=nx;pos.z=nz}else if(canGo(nx,pos.z))pos.x=nx;else if(canGo(pos.x,nz))pos.z=nz;
+   face=Math.atan2(vx,vz);walkT+=dt*10;
+  }else walkT*=.9;
+  // bậc cầu
+  const r=Math.hypot(pos.x,pos.z);pos.y=(bridge.visible&&r<13.6)?.9+Math.sin(Math.max(0,Math.min(1,(r-5.4)/8))*Math.PI)*.6:0;
+  if(r<6.2&&bridge.visible&&!ceremonyShown)ceremony();
+ }
+ if(player){
+  player.position.copy(pos);let d=face-player.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));player.rotation.y+=d*Math.min(1,dt*12);
+  const P=player.userData.P,sw=Math.sin(walkT)*.6*Math.min(1,Math.abs(walkT)>0?1:0);P.ll.rotation.x=sw;P.lr.rotation.x=-sw;P.al.rotation.x=-sw;P.ar.rotation.x=sw;
+  const cd=9.5,ch=5.2;cam.position.set(pos.x+Math.sin(yaw)*cd,pos.y+ch,pos.z+Math.cos(yaw)*cd);cam.lookAt(pos.x,pos.y+1.6,pos.z);
+  // tìm gian gần
+  let nb=-2,bd=6;BOOTHS.forEach((b,i)=>{const dd=Math.hypot(pos.x-b.front.x,pos.z-b.front.z);if(dd<bd){bd=dd;nb=i}});
+  if(Math.hypot(pos.x-4,pos.z-39)<4)nb=-1;
+  if(nb!==near){near=nb;updatePrompt()}
+  sun.position.set(pos.x+40,60,pos.z+25);sun.target.position.copy(pos);sun.target.updateMatrixWorld();
+  drawMini();
+ }else{const a=t*.08;cam.position.set(Math.sin(a)*60,30,Math.cos(a)*60);cam.lookAt(0,2,0)}
+ BOOTHS.forEach((b,i)=>{const bd=b.s.userData.badge;if(bd.visible){bd.rotation.y=t*1.5;bd.position.y=5.6+Math.sin(t*2+i)*.2}b.n.rotation.y=Math.sin(t*.7+i)*.3});
+ birds.forEach(b=>{const u=b.userData;u.a+=u.s*dt;b.position.set(Math.cos(u.a)*u.r,u.h+Math.sin(t+u.r)*.6,Math.sin(u.a)*u.r);b.rotation.y=-u.a;u.w.rotation.x=Math.sin(t*6+u.r)*.5});
+ clouds.forEach((c,i)=>{c.position.x+=dt*(.6+i*.05);if(c.position.x>90)c.position.x=-90});
+ hoadang.forEach(h=>{if(h.visible){const u=h.userData;u.a+=u.s*dt;h.position.set(Math.cos(u.a)*u.r,.6+Math.sin(t*2+u.r)*.05,Math.sin(u.a)*u.r)}});
+ if(player)ambient(t);
+ R.render(scene,cam);requestAnimationFrame(frame);
+}
+function updatePrompt(){
+ const p=$('prompt'),b=$('bAct');
+ if(near===-1){b.textContent='Nói chuyện với Ông Đồ (E)';b.onclick=showHelp;p.style.display='block';return}
+ if(near<0){p.style.display='none';return}
+ const open=near===0||S.visited[near-1];
+ if(open){b.textContent='Vào Gian '+(near+1)+': '+B[near].t+' (E)';b.onclick=()=>openBooth(near)}
+ else{b.textContent='Gian '+(near+1)+' chưa sáng đèn. Hãy ghé Gian '+near+' trước';b.onclick=()=>toast('Đi ngược chiều kim đồng hồ quanh hồ sen để tìm Gian '+near+'.')}
+ p.style.display='block';
+}
+const mc=$('mini'),mx=mc.getContext('2d');
+function drawMini(){
+ const W=264,c=W/2,k=c/48;mx.clearRect(0,0,W,W);
+ mx.fillStyle='#7db35f';mx.beginPath();mx.arc(c,c,c,0,7);mx.fill();
+ mx.strokeStyle='#e4cf9f';mx.lineWidth=6*k;mx.beginPath();mx.arc(c,c,25.5*k,0,7);mx.stroke();
+ mx.fillStyle='#4fa3b8';mx.beginPath();mx.arc(c,c,12.6*k,0,7);mx.fill();
+ mx.fillStyle='#6b2a1a';mx.fillRect(c-3*k,c-2.5*k,6*k,5*k);
+ if(bridge.visible){mx.fillStyle='#a79c88';mx.fillRect(c-1.5*k,c+5*k,3*k,8.5*k)}
+ BOOTHS.forEach((b,i)=>{const t=tier(i),open=i===0||S.visited[i-1];mx.fillStyle=t==='g'?'#e3a72f':t?'#c9ced6':open?'#b3261e':'#777';mx.beginPath();mx.arc(c+b.x*k,c+b.z*k,10,0,7);mx.fill();mx.fillStyle='#fff';mx.font='bold 13px sans-serif';mx.textAlign='center';mx.textBaseline='middle';mx.fillText(i+1,c+b.x*k,c+b.z*k+1)});
+ mx.save();mx.translate(c+pos.x*k,c+pos.z*k);mx.rotate(-face+Math.PI);mx.fillStyle='#fff';mx.strokeStyle='#2b1d12';mx.lineWidth=3;mx.beginPath();mx.moveTo(0,-11);mx.lineTo(8,9);mx.lineTo(-8,9);mx.closePath();mx.fill();mx.stroke();mx.restore();
+}
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+function startGame(){
+ const c=CHARS.find(x=>x.id===S.char)||CHARS[0];
+ if(player)scene.remove(player);
+ player=person({shirt:c.shirt,pants:c.pants,hat:c.hat,dress:c.dress,hair:c.hair,skin:c.skin,scarf:c.id==='minh'?0xdd3333:0,pack:c.id==='an'});
+ scene.add(player);pos.set(0,0,44);yaw=0;face=Math.PI;
+ $('hud').style.display='flex';$('mini').style.display='block';if(joy.dataset.on)joy.style.display='block';
+ ceremonyShown=S.done;if(S.done)hoadang.forEach(h=>h.visible=true);
+ refreshHUD();
+ toast(badges()?'Chào mừng '+S.name+' trở lại! Con đang có '+badges()+'/9 huy hiệu.':'Đi thẳng qua cổng làng, rẽ theo con đường quanh hồ sen để tìm Gian 1.');
+}
+requestAnimationFrame(frame);
+$('bStart').disabled=false;$('bStart').textContent=S.char?'Tiếp tục hành trình':'Bắt đầu';$('loadTxt').textContent=S.char?'Tiến độ của con đã được lưu trên trình duyệt này.':'Mẹo: chơi bằng máy tính hoặc điện thoại đều được.';
+}
+</script>
+<script>if(!window.THREE){const l=document.getElementById('loadTxt');if(l)l.textContent='Không tải được thư viện 3D. Hãy kiểm tra mạng và tải lại trang.'}</script>
 </body>
 </html>
